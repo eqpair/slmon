@@ -9,4 +9,5 @@ echo "===== $(date '+%Y-%m-%d %H:%M:%S') 시작"
 $PY collect.py daily
 $PY metrics.py
 $PY screen.py --print
+$PY backtest.py --json > /dev/null   # 화면 Validation 표용 docs/data/backtest.json
 echo "===== $(date '+%Y-%m-%d %H:%M:%S') 끝"
