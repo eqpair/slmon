@@ -149,19 +149,21 @@ def _collect_krx(kind, fetch, d_dir, days, record_skip):
     skip_k = set(skip.get(kind, []))
     todo = [d for d in days if d not in have and d not in skip_k]
     log(f"{kind}: 대상 {len(days)}일 / 수집 필요 {len(todo)}일")
-    buf, got, fails = [], 0, 0
+    buf, got, fails, pending = [], 0, 0, []
     for i, d in enumerate(todo, 1):
         df = fetch(stock, d)
         if df is None:
             fails += 1
-            if record_skip:
-                skip_k.add(d)
+            pending.append(d)
             log(f"{kind}: {d} 데이터 없음")
-            if fails >= S.KRX_MAX_FAIL_STREAK and not record_skip:
-                log(f"{kind}: 연속 {fails}회 실패 — 중단 (KRX 차단 의심)")
+            if fails >= S.KRX_MAX_FAIL_STREAK:
+                # 연속 실패는 차단·로그인 문제일 수 있으니 건너뜀 목록에 남기지 않음 (다시 실행하면 재시도)
+                log(f"{kind}: 연속 {fails}회 실패 — 중단 (KRX 차단·로그인 확인 후 같은 명령 다시 실행)")
                 break
             continue
-        fails = 0
+        if record_skip:
+            skip_k.update(pending)      # 앞뒤로 성공한 사이의 단발 실패만 '데이터 없는 날'로 기록
+        pending, fails = [], 0
         buf.append(df)
         got += 1
         if len(buf) >= 20:
