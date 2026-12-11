@@ -1,0 +1,12 @@
+#!/bin/bash
+# slmon 일일 실행 (cron 평일 20:40): 수집 → 지표 → 목록 JSON
+# semon venv의 파이썬을 그대로 씀 (pykrx, KRX 로그인, KIS 인증이 이미 갖춰져 있음). semon 파일은 읽기만 함.
+set -u
+cd "$(dirname "$0")"
+PY="${SLMON_PY:-$HOME/semon/venv/bin/python3}"
+mkdir -p logs
+echo "===== $(date '+%Y-%m-%d %H:%M:%S') 시작"
+$PY collect.py daily
+$PY metrics.py
+$PY screen.py --print
+echo "===== $(date '+%Y-%m-%d %H:%M:%S') 끝"

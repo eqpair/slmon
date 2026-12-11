@@ -1,0 +1,7 @@
+data/
+logs/
+__pycache__/
+*.pyc
+settings_local.json
+docs/data/*.json
+!docs/data/.gitkeep

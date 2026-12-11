@@ -1,0 +1,2 @@
+# slmon — `crontab -e`로 아래 한 줄을 추가 (semon 18:30 배치와 KRX 호출이 겹치지 않는 20:40)
+40 20 * * 1-5 /home/ubuntu/slmon/run_daily.sh >> /home/ubuntu/slmon/logs/daily.log 2>&1
