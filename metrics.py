@@ -162,10 +162,12 @@ def build(since=S.START_DEFAULT):
     # ── 연료 (SI) ──
     bal_pct = bal_k / shares
     dtc = bal_k / vol14
+    # 기준 잔고가 너무 작으면(상장주식 0.02% 미만) 변화율이 수천 %로 튀므로 계산하지 않음
+    tiny = shares * T["min_base_bal_pct"]
     b20 = bal_k.shift(T["bal_chg_window"])
-    bal_chg20 = (bal_k / b20.where(b20 > 0) - 1)
+    bal_chg20 = (bal_k / b20.where(b20 > tiny) - 1)
     b5 = bal_k.shift(5)
-    bal_chg5 = (bal_k / b5.where(b5 > 0) - 1)
+    bal_chg5 = (bal_k / b5.where(b5 > tiny) - 1)
     sr = short_vol / tvol.where(tvol > 0)
     sr5, sr20 = sr.rolling(5, min_periods=3).mean(), sr.rolling(20, min_periods=10).mean()
     cost, otm, be_near = cost_layers(dir_vol, dir_val, close, T["cost_window"], T["breakeven_band"])
@@ -282,6 +284,9 @@ def build(since=S.START_DEFAULT):
                        index=dates, columns=tickers)
     out["fwd_ret5"] = close.shift(-5) / close - 1
     out["fwd_ret20"] = close.shift(-20) / close - 1
+    out["fwd_ret1"] = close.shift(-1) / close - 1
+    # 이후 20거래일 중 최고가까지의 상승 폭 (스퀴즈의 크기)
+    out["fwd_max20"] = close[::-1].rolling(20, min_periods=1).max()[::-1].shift(-1) / close - 1
 
     # ── 저장 (long) ──
     keep = mask | in600
