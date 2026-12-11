@@ -3,7 +3,8 @@
 collect.py — 원천 데이터 수집 (대차현황 MASTER)
 
 저장 위치: data/master/
-  short_trade/YYYY.parquet   종목별 공매도 거래 (date, ticker, mkt, short_vol, short_val, vol, val)    KRX, 당일 저녁
+  short_trade/YYYY.parquet   종목별 공매도 거래 (date, ticker, mkt, short_vol, short_val, vol, val,
+                             short_vol_up/_ex, short_val_up/_ex = 업틱룰 적용 / 예외(차익·헤지))  KRX, 당일 저녁
   short_balance/YYYY.parquet 종목별 공매도 순보유잔고 (date, ticker, mkt, bal_qty, shares, bal_val, cap) KRX, T+2
   short_investor.parquet     시장별 투자자 공매도 거래대금 (date, mkt, inst, retail, foreign, etc, total)
   lending/YYYY.parquet       종목별 대차 (date, ticker, lend_new, lend_repay, lend_bal, lend_bal_chg, lend_amt_mil) KIS, T+1
@@ -64,29 +65,60 @@ def _retry(fn, *a, **k):
 
 
 # ── KRX: 종목별 공매도 거래 ─────────────────────────────────────────
+RAW_MKT = {"KOSPI": "STK", "KOSDAQ": "KSQ"}
+RAW_COLS = {"ISU_CD": "ticker", "CVSRTSELL_TRDVOL": "short_vol", "UPTICKRULE_APPL_TRDVOL": "short_vol_up",
+            "UPTICKRULE_EXCPT_TRDVOL": "short_vol_ex", "ACC_TRDVOL": "vol", "CVSRTSELL_TRDVAL": "short_val",
+            "UPTICKRULE_APPL_TRDVAL": "short_val_up", "UPTICKRULE_EXCPT_TRDVAL": "short_val_ex", "ACC_TRDVAL": "val"}
+TRADE_COLS = ["date", "ticker", "mkt", "short_vol", "short_val", "vol", "val",
+              "short_vol_up", "short_val_up", "short_vol_ex", "short_val_ex"]
+
+
+def _raw_trade(mkt, d):
+    """KRX 원본(MDCSTAT30101): 한 번에 수량·금액과 업틱룰 적용/예외(차익·헤지) 구분까지 (서버 확인 2026-12-11)."""
+    from pykrx.website.krx.market.core import 개별종목_공매도_거래_전종목
+    raw = 개별종목_공매도_거래_전종목().fetch(d, RAW_MKT[mkt], ["STMFRTSCIFDRFS"])
+    if raw is None or raw.empty or "CVSRTSELL_TRDVOL" not in raw.columns:
+        return None
+    df = raw[[c for c in RAW_COLS if c in raw.columns]].rename(columns=RAW_COLS)
+    for c in df.columns:
+        if c != "ticker":
+            df[c] = pd.to_numeric(df[c].astype(str).str.replace(",", "", regex=False), errors="coerce")
+    df["ticker"] = df["ticker"].astype(str).str.zfill(6)
+    return df
+
+
+def _pykrx_trade(stock, mkt, d):
+    """예비 경로: pykrx 함수 (업틱룰 구분 없음). 컬럼: 공매도 / 매수(=그날 전체 거래) / 비중."""
+    v = _retry(stock.get_shorting_volume_by_ticker, d, market=mkt)
+    time.sleep(0.3)
+    a = _retry(stock.get_shorting_value_by_ticker, d, market=mkt)
+    if v is None or a is None or v.empty or a.empty or "공매도" not in v.columns:
+        return None
+    df = pd.DataFrame({"short_vol": v["공매도"], "vol": v["매수"],
+                       "short_val": a["공매도"].reindex(v.index), "val": a["매수"].reindex(v.index)})
+    df.index.name = "ticker"
+    return df.reset_index()
+
+
 def _fetch_trade(stock, d):
     frames = []
     for mkt in S.MARKETS:
-        v = _retry(stock.get_shorting_volume_by_ticker, d, market=mkt)
+        df = _retry(_raw_trade, mkt, d)
+        if df is None:
+            df = _pykrx_trade(stock, mkt, d)
         time.sleep(0.3)
-        a = _retry(stock.get_shorting_value_by_ticker, d, market=mkt)
-        time.sleep(0.3)
-        if v is None or a is None or v.empty or a.empty or "공매도" not in v.columns:
+        if df is None or df.empty:
             return None
-        # pykrx 컬럼 (서버 확인 2026-12-11): 공매도 / 매수(=그날 전체 거래) / 비중
-        df = pd.DataFrame({
-            "short_vol": v["공매도"], "vol": v["매수"],
-            "short_val": a["공매도"].reindex(v.index), "val": a["매수"].reindex(v.index),
-        })
-        df.index.name = "ticker"
-        df = df.reset_index()
         df["mkt"] = mkt
         frames.append(df)
     out = pd.concat(frames, ignore_index=True)
     if out[["short_vol", "vol"]].sum().sum() == 0:
         return None
     out["date"] = pd.Timestamp(d)
-    return out[["date", "ticker", "mkt", "short_vol", "short_val", "vol", "val"]]
+    for c in TRADE_COLS:
+        if c not in out:
+            out[c] = float("nan")
+    return out[TRADE_COLS]
 
 
 # ── KRX: 종목별 공매도 순보유잔고 (T+2) ──────────────────────────────
@@ -247,7 +279,7 @@ def _kis_session():
 
 
 def _fetch_lending(base, h, ticker, s, e):
-    """한 종목·한 구간. 30일 이하 구간으로 나눠 불러 페이지 넘김이 필요 없게 함."""
+    """한 종목·한 구간. 서버 확인(2026-12-11): 120일 요청에 82행 전부 옴 → 90일씩 나눠 페이지 넘김 불필요."""
     params = {"MRKT_DIV_CLS_CODE": "3", "MKSC_SHRN_ISCD": ticker,
               "START_DATE": ymd(s), "END_DATE": ymd(e), "CTS": ""}
     for attempt in range(3):
@@ -313,8 +345,8 @@ def cmd_lending(start=None, end=None, recent=False, tickers=None):
             for a, b in ranges:
                 cur = a
                 while cur <= b:
-                    windows.append((cur, min(cur + timedelta(days=29), b)))
-                    cur += timedelta(days=30)
+                    windows.append((cur, min(cur + timedelta(days=S.LEND_WINDOW_DAYS - 1), b)))
+                    cur += timedelta(days=S.LEND_WINDOW_DAYS)
         for a, b in windows:
             df = _fetch_lending(base, h, t, a, b)
             calls += 1

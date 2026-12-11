@@ -132,6 +132,10 @@ def build(since=S.START_DEFAULT):
     close, volume, value, cap = W(px, "close"), W(px, "volume"), W(px, "value"), W(px, "cap")
     short_vol, short_val = W(tr, "short_vol"), W(tr, "short_val")
     tvol, tval = W(tr, "vol"), W(tr, "val")
+    # 업틱룰 적용분 = 방향성 숏, 예외분 = 차익·헤지 (2026-12-11 이후 수집분부터, 없으면 전체로 대체)
+    sv_up, sval_up, sv_ex = W(tr, "short_vol_up"), W(tr, "short_val_up"), W(tr, "short_vol_ex")
+    dir_vol = sv_up.where(sv_up.notna(), short_vol)
+    dir_val = sval_up.where(sval_up.notna(), short_val)
     bal_raw, shares_raw = W(bal, "bal_qty"), W(bal, "shares")
     lend_new_raw, lend_rep_raw, lend_bal_raw = W(lend, "lend_new"), W(lend, "lend_repay"), W(lend, "lend_bal")
     fl = W(flow.assign(fi=flow.get("foreign", 0) + flow.get("inst", 0)) if not flow.empty else flow, "fi")
@@ -164,7 +168,9 @@ def build(since=S.START_DEFAULT):
     bal_chg5 = (bal_k / b5.where(b5 > 0) - 1)
     sr = short_vol / tvol.where(tvol > 0)
     sr5, sr20 = sr.rolling(5, min_periods=3).mean(), sr.rolling(20, min_periods=10).mean()
-    cost, otm, be_near = cost_layers(short_vol, short_val, close, T["cost_window"], T["breakeven_band"])
+    cost, otm, be_near = cost_layers(dir_vol, dir_val, close, T["cost_window"], T["breakeven_band"])
+    ew = T["exempt_window"]
+    ex_share = sv_ex.rolling(ew, min_periods=ew // 2).sum() / short_vol.rolling(ew, min_periods=ew // 2).sum()
     loss_rate = close / cost - 1
     otm_max = otm.rolling(T["otm_max_window"], min_periods=5).max()
     turnover = volume.rolling(T["turnover_window"], min_periods=3).sum() / shares
@@ -175,7 +181,7 @@ def build(since=S.START_DEFAULT):
                short_ratio20=sr20, cost=cost, loss_rate=loss_rate, otm=otm, otm_max=otm_max,
                be_near=be_near, turnover=turnover, lend_pct=lend_pct, lend_vol=lend_vol,
                loss_chg_1w=loss_rate - loss_rate.shift(5), loss_chg_1m=loss_rate - loss_rate.shift(21),
-               flow5=fl.rolling(5, min_periods=3).sum() / cap,
+               flow5=fl.rolling(5, min_periods=3).sum() / cap, exempt_share=ex_share,
                bal_val=bal_k * close)
 
     # 채점 대상: semon 600 + (600 밖) 잔고 비중 상위 300 (시총·거래대금 문턱), 잔고 0.1% 이상, 금지 기간 제외
@@ -207,7 +213,7 @@ def build(since=S.START_DEFAULT):
         fuel = np.nanmean(np.where(np.isfinite(stack), stack, np.nan), axis=0) * 100
     fuel_raw = pd.DataFrame(fuel, index=dates, columns=tickers).where(mask)
     cap_rank = cap.rank(axis=1, ascending=False)
-    arb = cap_rank <= T["arb_cap_rank"]
+    arb = (cap_rank <= T["arb_cap_rank"]) | (ex_share >= T["exempt_share_max"])
     fuel_raw = fuel_raw.where(~arb, fuel_raw * T["arb_penalty"])
     # 여러 백분위의 평균은 50 근처로 몰리므로 그날 안에서 다시 백분위로 → 80 = 상위 20%
     fuel = pct_rank(fuel_raw, mask) * 100

@@ -31,6 +31,7 @@ KRX_PAUSE = 1.2                   # KRX 날짜 사이 대기(초)
 KRX_MAX_FAIL_STREAK = 5           # 연속 실패 시 중단 (차단 상태에서 계속 두드리지 않음)
 KIS_PAUSE = 0.08                  # KIS 호출 간격(초) — 초당 20건 제한 아래
 LENDING_EXTRA_TOP = 300           # 대차 수집: semon 600 + 잔고 비중 상위 N종목
+LEND_WINDOW_DAYS = 90             # KIS 대차 한 번에 요청하는 기간 (120일 = 82행 정상 확인)
 
 # 데이터가 알려지는 시점 (거래일 기준 지연). 신호 계산은 "그날 저녁에 실제로 알 수 있었던 값"만 씁니다.
 LAG_BALANCE = 2                   # 공매도 잔고 T+2
@@ -54,6 +55,8 @@ T = {
     "lend_vol_window": 250,       # 대차잔고 변동성 기간 (최소 60일)
     "arb_cap_rank": 50,           # 시총 상위 50: 차익·헤지성 공매도 의심
     "arb_penalty": 0.8,
+    "exempt_share_max": 0.5,      # 20일 공매도 중 업틱룰 예외(차익·헤지) 비중이 50% 넘으면 비정보성 의심
+    "exempt_window": 20,
 
     # 커버링 (CA)
     "c1_days": 4,                 # 최근 5일 중 상환 > 신규 일수

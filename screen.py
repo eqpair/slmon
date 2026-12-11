@@ -29,7 +29,7 @@ COLS = ["ticker", "name", "sector", "fuel", "rank_score", "catalyst", "close", "
         "bal_pct", "dtc", "bal_chg20", "bal_chg5", "cost", "loss_rate", "otm", "otm_max", "be_near",
         "loss_chg_1w", "loss_chg_1m", "lend_pct", "repay_surge", "dsir5", "short_ratio5", "short_ratio20",
         "flow5", "cap", "bal_val", "n_cover", "cover_type", "c1", "c2", "c3", "c4", "c5", "s1", "s2", "s3",
-        "cat_earn", "cat_target", "cat_abnvol", "arb_flag", "in600", "n_fuel_items"]
+        "cat_earn", "cat_target", "cat_abnvol", "arb_flag", "exempt_share", "in600", "n_fuel_items"]
 FUEL_ITEMS = ["F1_si", "F2_dtc", "F3_balchg", "F4_loss", "F5_otm", "F6_otmmax", "F7_benear",
               "F8_illiq", "F9_lend", "F10_lendvol", "F11_holders"]
 

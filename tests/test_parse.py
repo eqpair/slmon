@@ -23,10 +23,28 @@ class FakeStock:
                             index=pd.Index(["095570", "006840"], name="티커"))
 
 
-def test_trade():
+def test_trade_raw():
+    raw = pd.DataFrame({"ISU_CD": ["095570"], "ISU_ABBRV": ["AJ네트웍스"], "SECUGRP_NM": ["주권"],
+                        "CVSRTSELL_TRDVOL": ["2,451"], "UPTICKRULE_APPL_TRDVOL": ["1,874"], "UPTICKRULE_EXCPT_TRDVOL": ["577"],
+                        "ACC_TRDVOL": ["74,668"], "TRDVOL_WT": ["3.28"], "CVSRTSELL_TRDVAL": ["10,556,335"],
+                        "UPTICKRULE_APPL_TRDVAL": ["8,075,235"], "UPTICKRULE_EXCPT_TRDVAL": ["2,481,100"],
+                        "ACC_TRDVAL": ["321,320,358"], "TRDVAL_WT": ["3.29"]})
+    import types
+    mod = types.ModuleType("core")
+    mod.개별종목_공매도_거래_전종목 = lambda: types.SimpleNamespace(fetch=lambda d, m, g: raw.copy())
+    sys.modules["pykrx.website.krx.market.core"] = mod
     collect.time.sleep = lambda s: None
     df = collect._fetch_trade(FakeStock(), "20261210")
-    assert list(df.columns) == ["date", "ticker", "mkt", "short_vol", "short_val", "vol", "val"]
+    del sys.modules["pykrx.website.krx.market.core"]
+    r = df.iloc[0]
+    assert r.short_vol == 2451 and r.short_vol_up == 1874 and r.short_vol_ex == 577 and r.val == 321320358
+
+
+def test_trade():
+    collect.time.sleep = lambda s: None
+    collect._raw_trade = lambda mkt, d: None
+    df = collect._fetch_trade(FakeStock(), "20261210")
+    assert list(df.columns) == collect.TRADE_COLS
     assert len(df) == 4 and df.loc[0, "short_vol"] == 2451 and df.loc[0, "vol"] == 74668
 
 
@@ -48,5 +66,5 @@ def test_lending():
 
 
 if __name__ == "__main__":
-    test_trade(); test_balance(); test_lending()
+    test_trade_raw(); test_trade(); test_balance(); test_lending()
     print("ok")

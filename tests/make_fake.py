@@ -92,7 +92,9 @@ px = long(close=close, volume=vol, value=vol * close, chg=ret * 100, cap=close *
 years(px, semon / "data/reflex/krx")
 fl = long(foreign=rng.normal(0, 1e8, (T, K)), inst=rng.normal(0, 1e8, (T, K)))
 years(fl, semon / "data/stocks/flow")
-tr = long(mkt=np.tile(mkt, T), short_vol=short_vol, short_val=short_val, vol=vol, val=vol * close)
+ex = rng.uniform(0.05, 0.4, (T, K))
+tr = long(mkt=np.tile(mkt, T), short_vol=short_vol, short_val=short_val, vol=vol, val=vol * close,
+          short_vol_up=short_vol * (1 - ex), short_val_up=short_val * (1 - ex), short_vol_ex=short_vol * ex, short_val_ex=short_val * ex)
 years(tr[~np.repeat(ban, K)], data / "master/short_trade")
 bl = long(mkt=np.tile(mkt, T), bal_qty=bal.round(), shares=np.tile(shares, T), bal_val=bal * close, cap=close * shares)
 bl = bl[bl["date"] <= dates[-3]]                              # T+2: 최근 2일 없음
