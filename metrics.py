@@ -209,7 +209,10 @@ def build(since=S.START_DEFAULT):
     }
     if holders is not None:
         comps["F11_holders"] = pct_rank(holders, mask)
-    stack = np.stack([c.values for c in comps.values()])
+    # 점수에 쓰는 항목 (v0.3: 2025년에서 고르고 2026년에도 유지된 '강한 5항목 + 대차 변동성 낮음')
+    # 나머지 항목도 계산해 화면·검증에 보여 주되 점수에는 넣지 않음
+    use = [k for k in T["fuel_items"] if k in comps]
+    stack = np.stack([(1 - comps[k].values) if k in T["fuel_flip"] else comps[k].values for k in use])
     with np.errstate(invalid="ignore"), warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         fuel = np.nanmean(np.where(np.isfinite(stack), stack, np.nan), axis=0) * 100
@@ -264,8 +267,13 @@ def build(since=S.START_DEFAULT):
     bonus = mk["on"].astype(int) * T["market_bonus"]
 
     # ── 두 목록 ──
-    watch = mask & (fuel >= T["watch_fuel_min"]) & ((loss_rate > 0) | (be_near >= T["watch_be_near_min"]))
+    watch = mask & (fuel >= T["watch_fuel_min"]) & (loss_rate > 0)
+    # 점화: 연료 상위 + 숏 손실 + 오르기 시작 + 거래량 증가 + 커버 신호, 아직 급등(S1) 전
+    ignition = (mask & (fuel >= T["ign_fuel_min"]) & (loss_rate > 0) & (ret5 > T["ign_ret5"])
+                & (vol_ratio >= T["ign_vol_ratio"]) & ~s1 & (n_cover >= T["ign_min_cover"]))
     live = mask & (fuel >= T["live_fuel_min"]) & s1 & s2 & s3
+    out["small_cap"] = mask & (cap < T["small_cap"])
+    out["ignition"] = ignition
     rank_score = fuel + out["catalyst"] + bonus.values[:, None]
     out.update(watch=watch, live=live, rank_score=rank_score.where(mask))
 
@@ -308,7 +316,7 @@ def build(since=S.START_DEFAULT):
     atomic_parquet(panel, S.DERIVED / "panel.parquet")
     atomic_parquet(mk.reset_index().rename(columns={"index": "date"}), S.DERIVED / "market.parquet")
     log(f"metrics: panel {len(panel):,}행 저장, 마지막 {dates[-1].date()} "
-        f"감시 {int(watch.iloc[-1].sum())} / 진행 {int(live.iloc[-1].sum())}")
+        f"감시 {int(watch.iloc[-1].sum())} / 점화 {int(ignition.iloc[-1].sum())} / 진행 {int(live.iloc[-1].sum())}")
     return panel, mk
 
 

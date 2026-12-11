@@ -76,10 +76,19 @@ T = {
     "sigma_window": 60,
     "s2_vol_ratio": 2.0,          # 5일 평균 거래량 / 20일 평균
 
+    # 연료 점수에 넣는 항목 (v0.3, 2026-12-11 research.py: 2025년에서 고르고 2026년에서 확인)
+    # 잔고 증가(F3)·손익분기 근접(F7)·유동성 낮음(F8)은 반대로 나와 점수에서 뺌 (표시만)
+    "fuel_items": ["F1_si", "F2_dtc", "F4_loss", "F5_otm", "F9_lend", "F10_lendvol", "F11_holders"],
+    "fuel_flip": ["F10_lendvol"],  # 대차 변동성은 낮을수록 가점 (실데이터에서 반대 방향)
+
     # 목록
-    "watch_fuel_min": 80,
-    "watch_be_near_min": 0.20,    # 손익분기 근접 비율 20% 이상이면 손실 전이라도 후보
+    "watch_fuel_min": 80,         # 감시: 연료 상위 20% + 숏 평가손실 > 0
+    "ign_fuel_min": 70,           # 점화: 연료 상위 30%
+    "ign_ret5": 0.03,             #       5일 +3% 넘게 오르기 시작
+    "ign_vol_ratio": 1.3,         #       거래량 5일/20일 1.3배
+    "ign_min_cover": 1,           #       커버링 신호 1개 이상, 급등(S1) 전
     "live_fuel_min": 70,
+    "small_cap": 3e11,            # 시총 3천억 미만 진행 중은 이후 20일 -5.7% (주의 표시)
     "list_max": 40,
 
     # 촉매 (합계 최대 +30)

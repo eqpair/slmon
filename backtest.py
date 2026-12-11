@@ -57,9 +57,10 @@ def run(since="2025-04-01"):
         return {"name": name, "n": int(len(x)), "stocks": int(x["ticker"].nunique()),
                 "hit_rate": _r(x["event_fwd"].mean()), "lift": _r(x["event_fwd"].mean() / base if base else None, 2),
                 "fwd_ret5": _r(x["fwd_ret5"].mean()), "fwd_ret20": _r(x["fwd_ret20"].mean()),
-                "fwd_ret20_median": _r(x["fwd_ret20"].median())}
+                "fwd_ret20_median": _r(x["fwd_ret20"].median()),
+                "fwd_max20": _r(x["fwd_max20"].mean()) if "fwd_max20" in x else None}
 
-    res["lists"] = [grp(d["watch"], "감시 후보"), grp(d["live"], "진행 중"),
+    res["lists"] = [grp(d["watch"], "감시 후보"), grp(d["ignition"], "점화"), grp(d["live"], "진행 중"),
                     grp(d["covering"], "커버링 진행"), grp(d["fuel"] >= T["watch_fuel_min"], "연료 80+ (손실 조건 없이)"),
                     grp(pd.Series(True, index=d.index), "채점 대상 전체")]
 
@@ -86,7 +87,7 @@ def run(since="2025-04-01"):
         cases.append({"ticker": tk, "name": nm, "rows": [
             {"date": str(r.date.date()), "fuel": _r(r.fuel, 1), "watch": bool(r.watch), "live": bool(r.live),
              "cover": r.cover_type, "n_cover": _r(r.n_cover, 0), "bal_chg5": _r(r.bal_chg5), "loss_rate": _r(r.loss_rate),
-             "ret5": _r(r.ret5), "repay_surge": _r(r.repay_surge, 2), "event": bool(r.event)}
+             "ret5": _r(r.ret5), "ignition": bool(r.ignition), "repay_surge": _r(r.repay_surge, 2), "event": bool(r.event)}
             for r in x.itertuples()]})
     res["cases"] = cases
     res["monthly"] = (d.assign(m=d["date"].dt.strftime("%Y-%m")).groupby("m")
@@ -116,7 +117,7 @@ def show(res):
     for c in res["cases"]:
         print(f"\n사례 {c['name']} ({c['ticker']})")
         for r in c["rows"]:
-            print(f"  {r['date']} 연료 {r['fuel']} 감시 {'O' if r['watch'] else '.'} 진행 {'O' if r['live'] else '.'} "
+            print(f"  {r['date']} 연료 {r['fuel']} 감시 {'O' if r['watch'] else '.'} 점화 {'O' if r['ignition'] else '.'} 진행 {'O' if r['live'] else '.'} "
                   f"커버 {r['cover'] or '-':6s} 잔고5일 {pc(r['bal_chg5'])} 숏평가손실 {pc(r['loss_rate'])} "
                   f"5일 {pc(r['ret5'])} 상환배수 {r['repay_surge']} 발생 {'O' if r['event'] else '.'}")
 

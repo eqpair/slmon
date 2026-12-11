@@ -6,7 +6,8 @@ screen.py — 오늘의 두 목록과 시장 상태를 JSON으로
 출력: docs/data/slmon.json  (화면은 다음 단계에서 이 파일을 읽어 semon 포맷으로 그립니다)
 
 목록
-  watch  감시 후보: 연료 80+ 그리고 (숏 평가손실 > 0 또는 손익분기 근접 20%+), 연료+촉매+시장 가산점 순
+  watch    감시 후보: 연료 80+ 그리고 숏 평가손실 > 0, 연료+촉매+시장 가산점 순
+  ignition 점화: 연료 70+ · 숏 손실 · 5일 +3% · 거래량 1.3배 · 커버 신호 1개+, 급등 전
   live   진행 중:   연료 70+ · 가격 급등 · 거래량 2배 · 손실 커버
   covers 커버링 진행 종목 (성격별: loss 손실 / info 정보성 / profit 이익 실현)
   top_si 잔고 비중 상위
@@ -29,7 +30,7 @@ COLS = ["ticker", "name", "sector", "fuel", "rank_score", "catalyst", "close", "
         "bal_pct", "dtc", "bal_chg20", "bal_chg5", "cost", "loss_rate", "otm", "otm_max", "be_near",
         "loss_chg_1w", "loss_chg_1m", "lend_pct", "repay_surge", "dsir5", "short_ratio5", "short_ratio20",
         "flow5", "cap", "bal_val", "n_cover", "cover_type", "c1", "c2", "c3", "c4", "c5", "s1", "s2", "s3",
-        "cat_earn", "cat_target", "cat_abnvol", "arb_flag", "exempt_share", "in600", "n_fuel_items"]
+        "cat_earn", "cat_target", "cat_abnvol", "arb_flag", "exempt_share", "small_cap", "in600", "n_fuel_items"]
 FUEL_ITEMS = ["F1_si", "F2_dtc", "F3_balchg", "F4_loss", "F5_otm", "F6_otmmax", "F7_benear",
               "F8_illiq", "F9_lend", "F10_lendvol", "F11_holders"]
 
@@ -102,6 +103,7 @@ def build(date=None):
     sc = today[today["scored"]]
     watch = sc[sc["watch"]].sort_values("rank_score", ascending=False)
     live = sc[sc["live"]].sort_values("fuel", ascending=False)
+    ign = sc[sc["ignition"]].sort_values("rank_score", ascending=False)
     cov = sc[sc["covering"]].sort_values(["n_cover", "fuel"], ascending=False)
     top_si = sc.sort_values("bal_pct", ascending=False)
 
@@ -122,10 +124,11 @@ def build(date=None):
             "short_ratio": _clean(m.get("short_ratio")), "reflex_stage": _clean(m.get("reflex_stage")),
             "reflex_M": _clean(m.get("reflex_M"))},
         "market": market_summary(day),
-        "counts": {"scored": int(len(sc)), "watch": int(len(watch)), "live": int(len(live)),
+        "counts": {"scored": int(len(sc)), "watch": int(len(watch)), "ignition": int(len(ign)), "live": int(len(live)),
                    "covering": int(len(cov)),
                    "cover_types": {k: int((cov["cover_type"] == k).sum()) for k in ("loss", "info", "profit", "other")}},
         "watch": rows(watch, T["list_max"]),
+        "ignition": rows(ign, T["list_max"]),
         "live": rows(live, T["list_max"]),
         "covers": {k: rows(cov[cov["cover_type"] == k], T["list_max"]) for k in ("loss", "info", "profit")},
         "top_si": rows(top_si, T["list_max"]),
@@ -144,16 +147,17 @@ def print_summary(res):
     print(f"\n== slmon {res['asof']} (잔고 기준 {res['data_asof']['balance']}, 대차 기준 {res['data_asof']['lending']})")
     print(f"시장 집단 커버링 경보: {'ON' if ma.get('on') else 'off'} ({ma.get('n')}/4)  "
           f"M1 {ma.get('m1')} M2 {ma.get('m2')} M3 {ma.get('m3')} M4 {ma.get('m4')}")
-    print(f"채점 {res['counts']['scored']} · 감시 {res['counts']['watch']} · 진행 {res['counts']['live']} · "
+    print(f"채점 {res['counts']['scored']} · 감시 {res['counts']['watch']} · 점화 {res['counts']['ignition']} · 진행 {res['counts']['live']} · "
           f"커버링 {res['counts']['covering']} {res['counts']['cover_types']}")
     fmt = lambda v, p=True, sg=True: "—" if v is None else (
         (f"{v * 100:+.1f}%" if sg else f"{v * 100:.2f}%") if p else f"{v:.1f}")
-    for key, title in (("live", "진행 중 (Live)"), ("watch", "감시 후보 (Watch)")):
+    for key, title in (("live", "진행 중 (Live)"), ("ignition", "점화 (Ignition)"), ("watch", "감시 후보 (Watch)")):
         print(f"\n-- {title}")
         for r in res[key][:20]:
             print(f"{r['name'][:10]:10s} {r['ticker']} 연료 {fmt(r['fuel'], False):>5} 촉매 {r.get('catalyst') or 0:>3.0f} "
                   f"잔고 {fmt(r['bal_pct'], sg=False)} DTC {fmt(r['dtc'], False)} 숏평가손실 {fmt(r['loss_rate'])} "
-                  f"손실숏 {fmt(r['otm'], sg=False)} 5일 {fmt(r['ret5'])} 커버 {r['cover_type'] or '-'}")
+                  f"손실숏 {fmt(r['otm'], sg=False)} 5일 {fmt(r['ret5'])} 커버 {r['cover_type'] or '-'}"
+                  f"{' [소형주 주의]' if r.get('small_cap') and key == 'live' else ''}")
 
 
 def main():
