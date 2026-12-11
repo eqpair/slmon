@@ -37,8 +37,8 @@ def _wide(df, col, dates, tickers):
 
 
 def load_inputs(since):
-    # 지표 계산에 앞쪽 여유(60일 변동성, 60일 평균단가 등)가 필요해 since보다 1년 앞부터 읽음
-    pre = (pd.Timestamp(since) - pd.Timedelta(days=400)).strftime("%Y-%m-%d")
+    # 지표 계산에 앞쪽 여유(60일 변동성 등)가 필요해 since보다 약 6개월 앞부터 읽음 (메모리 절약)
+    pre = (pd.Timestamp(since) - pd.Timedelta(days=180)).strftime("%Y-%m-%d")
     px = sio.prices(since=pre)
     if px.empty:
         raise SystemExit("semon 가격 데이터가 없습니다 (SEMON_DIR 확인)")
