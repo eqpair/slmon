@@ -29,7 +29,7 @@ T = S.T
 CASES = [("000660", "SK하이닉스", "2026-11-17", "2026-12-03"),
          ("006340", "대원전선", "2026-07-22", "2026-08-10")]
 ITEMS = ["F1_si", "F2_dtc", "F3_balchg", "F4_loss", "F5_otm", "F6_otmmax", "F7_benear",
-         "F8_illiq", "F9_lend", "F10_lendvol", "F11_holders"]
+         "F8_illiq", "F9_lend", "F10_lendvol", "F11_holders", "F12_lossval"]
 
 
 def _r(v, n=4):
@@ -63,6 +63,9 @@ def run(since="2025-04-01"):
     res["lists"] = [grp(d["watch"], "감시 후보"), grp(d["ignition"], "점화"), grp(d["live"], "진행 중"),
                     grp(d["covering"], "커버링 진행"), grp(d["fuel"] >= T["watch_fuel_min"], "연료 80+ (손실 조건 없이)"),
                     grp(pd.Series(True, index=d.index), "채점 대상 전체")]
+    if "pain" in d:
+        res["lists"].insert(4, grp(d["pain"], "손실 한도 돌파 (+15%)"))
+    res["market"] = market_check(pn, d, since, last_eval, base)
 
     d["fuel_dec"] = d.groupby("date")["fuel"].transform(lambda s: pd.qcut(s.rank(method="first"), 10, labels=False)
                                                         if s.notna().sum() >= 10 else np.nan)
@@ -96,6 +99,35 @@ def run(since="2025-04-01"):
     return res
 
 
+def market_check(pn, d, since, last_eval, base):
+    """시장 경보(M1~M5, ON)가 켜진 날 vs 아닌 날: 숏 상위 바스켓의 이후 발생률·시장 대비 초과수익."""
+    mp = S.DERIVED / "market.parquet"
+    if not mp.exists() or "crowded" not in d:
+        return None
+    mk = pd.read_parquet(mp).set_index("date")
+    mk = mk[(mk.index >= pd.Timestamp(since)) & (mk.index <= pd.Timestamp(last_eval))]
+    u = pn[(pn["date"] >= since) & (pn["date"] <= last_eval) & pn["in600"]]
+    m20 = u.groupby("date")["fwd_ret20"].mean()
+    m5 = u.groupby("date")["fwd_ret5"].mean()
+    b = d[d["crowded"]]
+    day = b.groupby("date").agg(hit=("event_fwd", "mean"), r5=("fwd_ret5", "mean"), r20=("fwd_ret20", "mean"))
+    day["ex5"] = day["r5"] - m5.reindex(day.index)
+    day["ex20"] = day["r20"] - m20.reindex(day.index)
+    out = {"basket_base_hit": _r(day["hit"].mean()), "base_rate": _r(base), "rows": []}
+    for c, nm in [("m1", "M1 잔고 상위 절반 감소"), ("m2", "M2 공매도 비중 급락"), ("m3", "M3 대차 상환 급증"),
+                  ("m4", "M4 Reflex 반등"), ("m5", "M5 동반 커버링 (바스켓 초과 상승)"), ("on", "집단 커버링 ON")]:
+        if c not in mk:
+            continue
+        f = mk[c].reindex(day.index).fillna(False).astype(bool)
+        x, y = day[f], day[~f]
+        out["rows"].append({"name": nm, "key": c, "days": int(f.sum()),
+                            "hit": _r(x["hit"].mean()), "hit_off": _r(y["hit"].mean()),
+                            "lift": _r(x["hit"].mean() / y["hit"].mean() if len(x) and y["hit"].mean() else None, 2),
+                            "ex5": _r(x["ex5"].mean()), "ex20": _r(x["ex20"].mean()),
+                            "ex5_off": _r(y["ex5"].mean()), "ex20_off": _r(y["ex20"].mean())})
+    return out
+
+
 def show(res):
     pc = lambda v: "—" if v is None else f"{v * 100:.1f}%"
     print(f"\n== 검증 {res['since']} ~ {res['until']} | {res['days']}일 · {res['rows']:,}행 · 발생 {res['events']}건")
@@ -111,6 +143,12 @@ def show(res):
     for it in res["items"]:
         print(f"  {it['item']:12s} {pc(it['top10_hit']):>6s} vs {pc(it['bottom10_hit']):>6s} | 20일 "
               f"{pc(it['top10_ret20']):>7s} vs {pc(it['bottom10_ret20']):>7s} | 커버리지 {pc(it['coverage'])}")
+    mc = res.get("market")
+    if mc:
+        print(f"\n시장 경보별: 숏 상위 바스켓의 이후 20일 발생률·초과수익 (바스켓 평소 발생률 {pc(mc['basket_base_hit'])})")
+        for g in mc["rows"]:
+            print(f"  {g['name']:28s} {g['days']:>4}일  발생률 {pc(g['hit']):>6s} vs {pc(g['hit_off']):>6s} ({g['lift'] or 0:.2f}배) "
+                  f"| 초과 5일 {pc(g['ex5']):>6s} vs {pc(g['ex5_off']):>6s} · 20일 {pc(g['ex20']):>6s} vs {pc(g['ex20_off']):>6s}")
     print("\n커버 성격별 이후 수익률")
     for g in res["cover_types"]:
         print(f"  {g['name']:7s} n={g['n']:>6,} 5일 {pc(g['fwd_ret5']):>7s} 20일 {pc(g['fwd_ret20']):>7s} 발생률 {pc(g['hit_rate'])}")

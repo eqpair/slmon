@@ -185,6 +185,13 @@ def build(since=S.START_DEFAULT):
                loss_chg_1w=loss_rate - loss_rate.shift(5), loss_chg_1m=loss_rate - loss_rate.shift(21),
                flow5=fl.rolling(5, min_periods=3).sum() / cap, exempt_share=ex_share,
                bal_val=bal_k * close)
+    # 숏 평가손익 금액: 잔고 × (종가 − 숏 평균단가). + = 숏이 잃고 있는 금액(원)
+    loss_val = bal_k * (close - cost)
+    loss_v20 = loss_val / value20.where(value20 > 0)       # 손실 금액이 하루 평균 거래대금의 몇 배인가
+    pl = T["pain_loss"]
+    crossed = (loss_rate >= pl) & (loss_rate.shift(1) < pl)
+    pain = crossed.astype(float).rolling(T["pain_window"], min_periods=1).max().fillna(0).astype(bool) & (loss_rate >= pl)
+    out.update(loss_val=loss_val, loss_v20=loss_v20, pain=pain)
 
     # 채점 대상: semon 600 + (600 밖) 잔고 비중 상위 300 (시총·거래대금 문턱), 잔고 0.1% 이상, 금지 기간 제외
     in600 = pd.DataFrame(np.isin(tickers, uni["ticker"].values)[None, :].repeat(len(dates), 0),
@@ -206,6 +213,8 @@ def build(since=S.START_DEFAULT):
         "F7_benear": pct_rank(be_near, mask),
         "F8_illiq": (pct_rank(cap, mask, ascending=False) + pct_rank(turnover, mask, ascending=False)) / 2,
         "F9_lend": pct_rank(lend_pct, mask), "F10_lendvol": pct_rank(lend_vol, mask),
+        # 손실 금액 ÷ 시총 (점수에는 아직 안 넣고 검증표에서 예측력 확인)
+        "F12_lossval": pct_rank(loss_val / cap, mask),
     }
     if holders is not None:
         comps["F11_holders"] = pct_rank(holders, mask)
@@ -263,7 +272,10 @@ def build(since=S.START_DEFAULT):
     out.update(cat_earn=earn, cat_target=tgt, cat_abnvol=abn, catalyst=cat.clip(upper=T["cat_max"]))
 
     # ── 시장 집단 커버링 경보 ──
-    mk = market_alert(dates, bal_k, bal_pct, bal_chg5, short_val, tval, lend_rep)
+    mk, crowded = market_alert(dates, bal_k, bal_pct, bal_chg5, short_val, tval, lend_rep,
+                               mask=mask, in600=in600, ret1=ret1, loss_rate=loss_rate, loss_val=loss_val,
+                               bal_val=bal_k * close)
+    out["crowded"] = crowded
     bonus = mk["on"].astype(int) * T["market_bonus"]
 
     # ── 두 목록 ──
@@ -331,8 +343,9 @@ def _holders(dates, tickers):
     return _wide(h, "n_holders", dates, tickers).ffill(limit=5).shift(S.LAG_BALANCE)
 
 
-def market_alert(dates, bal_k, bal_pct, bal_chg5, short_val, tval, lend_rep):
-    """시장 집단 커버링 경보 4개 조건 (2개 이상이면 on)."""
+def market_alert(dates, bal_k, bal_pct, bal_chg5, short_val, tval, lend_rep,
+                 mask=None, in600=None, ret1=None, loss_rate=None, loss_val=None, bal_val=None):
+    """시장 집단 커버링 경보 5개 조건 (m_min_signals개 이상이면 on). (mk, 숏 쏠림 바스켓 bool 표) 반환."""
     mk = pd.DataFrame(index=dates)
     # M1: 잔고 비중 상위 50 중 5일간 잔고 감소 비율
     top = bal_pct.rank(axis=1, ascending=False) <= T["m1_topn"]
@@ -360,11 +373,37 @@ def market_alert(dates, bal_k, bal_pct, bal_chg5, short_val, tval, lend_rep):
             ((rh["M"] - rh["M"].shift(5)) >= T["m4_m_jump"])
     else:
         mk["m4"] = False
-    for c in ("m1", "m2", "m3", "m4"):
+    # M5: 동반 커버링 — 숏이 몰린 종목(채점 대상 중 잔고 비중 상위 N, 그날 알 수 있던 잔고 기준)이
+    # 이유 없이 같이 오르는 날. 바스켓 동일가중 수익률 − semon 600 동일가중 수익률.
+    crowded = pd.DataFrame(False, index=dates, columns=bal_pct.columns)
+    if mask is not None and ret1 is not None:
+        crowded = (bal_pct.where(mask).rank(axis=1, ascending=False) <= T["m5_topn"]) & mask
+        r = ret1.clip(-0.3, 0.3)
+        bk = r.where(crowded).mean(axis=1)
+        mret = r.where(in600).mean(axis=1)
+        ex1 = bk - mret
+        w = T["m5_window"]
+        sd = ex1.rolling(w, min_periods=w // 2).std().shift(1)
+        ex3 = ex1.rolling(3, min_periods=3).sum()
+        mk["basket_ret"], mk["mkt_ret"], mk["basket_ex1"], mk["basket_ex3"] = bk, mret, ex1, ex3
+        mk["basket_z1"] = ex1 / sd
+        mk["basket_z3"] = ex3 / (sd * np.sqrt(3))
+        mk["basket_up_share"] = (r > 0).where(crowded).sum(axis=1) / crowded.sum(axis=1).replace(0, np.nan)
+        mk["m5"] = (mk["basket_z1"] >= T["m5_z"]) | (mk["basket_z3"] >= T["m5_z"])
+        # 숏 평가손실 시장 합계 (채점 대상)
+        bv = bal_val.where(mask)
+        mk["loss_share"] = bv.where(loss_rate > 0).sum(axis=1) / bv.sum(axis=1).replace(0, np.nan)
+        mk["loss_rate_w"] = (loss_rate.where(mask) * bv).sum(axis=1) / bv.where(loss_rate.notna()).sum(axis=1).replace(0, np.nan)
+        mk["loss_val_sum"] = loss_val.where(mask & (loss_val > 0)).sum(axis=1, min_count=1)
+        mk["profit_val_sum"] = -loss_val.where(mask & (loss_val < 0)).sum(axis=1, min_count=1)
+    else:
+        mk["m5"] = False
+    conds = ["m1", "m2", "m3", "m4", "m5"]
+    for c in conds:
         mk[c] = mk[c].fillna(False).astype(bool)
-    mk["n"] = mk[["m1", "m2", "m3", "m4"]].sum(axis=1)
+    mk["n"] = mk[conds].sum(axis=1)
     mk["on"] = mk["n"] >= T["m_min_signals"]
-    return mk
+    return mk, crowded
 
 
 def _attach_names(panel, uni):

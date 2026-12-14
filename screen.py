@@ -27,12 +27,12 @@ from common import KST, log, read_years
 T = S.T
 
 COLS = ["ticker", "name", "sector", "fuel", "rank_score", "catalyst", "close", "ret5", "ret20", "z3", "vol_ratio",
-        "bal_pct", "dtc", "bal_chg20", "bal_chg5", "cost", "loss_rate", "otm", "otm_max", "be_near",
+        "bal_pct", "dtc", "bal_chg20", "bal_chg5", "cost", "loss_rate", "loss_val", "loss_v20", "pain", "crowded", "otm", "otm_max", "be_near",
         "loss_chg_1w", "loss_chg_1m", "lend_pct", "repay_surge", "dsir5", "short_ratio5", "short_ratio20",
         "flow5", "cap", "bal_val", "n_cover", "cover_type", "c1", "c2", "c3", "c4", "c5", "s1", "s2", "s3",
         "cat_earn", "cat_target", "cat_abnvol", "arb_flag", "exempt_share", "small_cap", "in600", "n_fuel_items"]
 FUEL_ITEMS = ["F1_si", "F2_dtc", "F3_balchg", "F4_loss", "F5_otm", "F6_otmmax", "F7_benear",
-              "F8_illiq", "F9_lend", "F10_lendvol", "F11_holders"]
+              "F8_illiq", "F9_lend", "F10_lendvol", "F11_holders", "F12_lossval"]
 
 
 def _clean(v):
@@ -88,6 +88,13 @@ def sector_summary(today):
     return [{k: _clean(v) for k, v in r.items()} for r in g.to_dict("records")]
 
 
+def market_hist(mk, day, n=120):
+    """최근 n거래일 시장 경보·바스켓 초과수익·숏 손실 비중 (화면 차트용)."""
+    h = mk[mk.index <= day].tail(n)
+    cols = [c for c in ("basket_ex1", "basket_z1", "basket_z3", "loss_share", "loss_rate_w", "n", "on", "m5") if c in h]
+    return [{"date": str(i.date()), **{c: _clean(r[c]) for c in cols}} for i, r in h.iterrows()]
+
+
 def build(date=None):
     p = S.DERIVED / "panel.parquet"
     if not p.exists():
@@ -112,7 +119,7 @@ def build(date=None):
     pos = dates.searchsorted(day)
     asof = lambda lag: str(dates.iloc[pos - lag].date()) if pos - lag >= 0 else None
     res = {
-        "version": "slmon_v0.2",
+        "version": "slmon_v0.4",
         "generated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
         "asof": str(day.date()),
         "data_asof": {"price_trade": str(day.date()), "balance": asof(S.LAG_BALANCE), "lending": asof(S.LAG_LENDING)},
@@ -120,18 +127,25 @@ def build(date=None):
         "market_alert": None if m is None else {
             "on": bool(m["on"]), "n": int(m["n"]),
             "m1_top50_dec_share": _clean(m.get("m1_share")), "m1": bool(m["m1"]),
-            "m2": bool(m["m2"]), "m3": bool(m["m3"]), "m4": bool(m["m4"]),
+            "m2": bool(m["m2"]), "m3": bool(m["m3"]), "m4": bool(m["m4"]), "m5": bool(m.get("m5", False)),
+            **{k: _clean(m.get(k)) for k in ("basket_ret", "mkt_ret", "basket_ex1", "basket_ex3", "basket_z1",
+                                              "basket_z3", "basket_up_share", "loss_share", "loss_rate_w",
+                                              "loss_val_sum", "profit_val_sum")},
             "short_ratio": _clean(m.get("short_ratio")), "reflex_stage": _clean(m.get("reflex_stage")),
             "reflex_M": _clean(m.get("reflex_M"))},
         "market": market_summary(day),
+        "market_hist": market_hist(mk, day),
         "counts": {"scored": int(len(sc)), "watch": int(len(watch)), "ignition": int(len(ign)), "live": int(len(live)),
-                   "covering": int(len(cov)),
+                   "covering": int(len(cov)), "pain": int(sc["pain"].sum()) if "pain" in sc else 0,
                    "cover_types": {k: int((cov["cover_type"] == k).sum()) for k in ("loss", "info", "profit", "other")}},
         "watch": rows(watch, T["list_max"]),
         "ignition": rows(ign, T["list_max"]),
         "live": rows(live, T["list_max"]),
         "covers": {k: rows(cov[cov["cover_type"] == k], T["list_max"]) for k in ("loss", "info", "profit")},
         "top_si": rows(top_si, T["list_max"]),
+        "pain": rows(sc[sc["pain"]].sort_values("loss_v20", ascending=False), T["list_max"]) if "pain" in sc else [],
+        "top_loss": rows(sc[sc["loss_val"] > 0].sort_values("loss_val", ascending=False), T["list_max"])
+        if "loss_val" in sc else [],
         "sectors": sector_summary(today),
         "note": "숫자 기준은 모두 임시값. 공매도 잔고는 T+2, 대차는 T+1 기준. 숏 평균단가는 최근 60일 공매도 "
                 "거래대금/수량으로 추정한 근사치. 참고용이며 매매 신호가 아님.",
@@ -145,8 +159,8 @@ def build(date=None):
 def print_summary(res):
     ma = res["market_alert"] or {}
     print(f"\n== slmon {res['asof']} (잔고 기준 {res['data_asof']['balance']}, 대차 기준 {res['data_asof']['lending']})")
-    print(f"시장 집단 커버링 경보: {'ON' if ma.get('on') else 'off'} ({ma.get('n')}/4)  "
-          f"M1 {ma.get('m1')} M2 {ma.get('m2')} M3 {ma.get('m3')} M4 {ma.get('m4')}")
+    print(f"시장 집단 커버링 경보: {'ON' if ma.get('on') else 'off'} ({ma.get('n')}/5)  "
+          f"M1 {ma.get('m1')} M2 {ma.get('m2')} M3 {ma.get('m3')} M4 {ma.get('m4')} M5 {ma.get('m5')} (바스켓 초과 {ma.get('basket_ex1')}, z {ma.get('basket_z1')}) · 숏 손실 중 비중 {ma.get('loss_share')}")
     print(f"채점 {res['counts']['scored']} · 감시 {res['counts']['watch']} · 점화 {res['counts']['ignition']} · 진행 {res['counts']['live']} · "
           f"커버링 {res['counts']['covering']} {res['counts']['cover_types']}")
     fmt = lambda v, p=True, sg=True: "—" if v is None else (

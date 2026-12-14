@@ -12,7 +12,7 @@
 1. `collect.py` — 원천 수집 → `data/master/`
    - KRX(pykrx): 종목별 공매도 거래(당일, 업틱룰 적용/예외 구분), 공매도 순보유잔고(T+2), 시장별 투자자 공매도
    - KIS: 종목별 대차 신규·상환·잔고(T+1), semon 600 + 잔고 비중 상위 300
-2. `metrics.py` — 연료(SI) 11개 항목, 커버링(CA) 5개 신호와 커버 성격, 스퀴즈 판정, 촉매, 시장 집단 커버링 경보 → `data/derived/panel.parquet`
+2. `metrics.py` — 연료(SI) 11개 항목, 커버링(CA) 5개 신호와 커버 성격, 스퀴즈 판정, 촉매, 숏 평가손실 금액·손실 한도 돌파, 시장 집단 커버링 경보(M1~M5, M5 = 숏 상위 바스켓 동반 상승) → `data/derived/panel.parquet`
 3. `screen.py` — 오늘의 감시 후보·진행 중·커버링 목록 → `docs/data/slmon.json` (화면은 다음 단계)
 4. `backtest.py` — 스퀴즈 발생 라벨로 목록이 실제로 맞았는지 검증
 
