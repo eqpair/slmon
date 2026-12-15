@@ -5,3 +5,5 @@ __pycache__/
 settings_local.json
 docs/data/*.json
 !docs/data/.gitkeep
+.pages/
+.pages_on

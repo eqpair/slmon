@@ -265,7 +265,12 @@ Promise.all([get("data/slmon.json"),get("data/backtest.json").catch(()=>null)]).
   $("#status").innerHTML=`Last Update: <span class="font-medium text-gray-700">${esc(d.generated)}</span> &nbsp;|&nbsp; As of: <span class="font-medium text-gray-700">${esc(d.asof)} 장 마감</span>`
     +` &nbsp;|&nbsp; <span class="text-gray-400">공매도 거래 ${esc(a.price_trade)} · 잔고 ${esc(a.balance)} (T+2) · 대차 ${esc(a.lending)} (T+1)</span> &nbsp;|&nbsp; Market: <b class="text-gray-700">KRX</b>`;
   render();
-}).catch(e=>{$("#loading").innerHTML=`<span class="text-red-500">데이터 없음 — screen.py 실행 후 표시됩니다 (${esc(e.message)})</span>`});
+}).catch(e=>{
+  // eqmon(nginx 비밀번호)에서 화면만 캐시로 뜨고 데이터 요청이 401이면 한 번 새로 고쳐 로그인 창을 다시 띄움
+  if(/401/.test(e.message)&&!sessionStorage.getItem("slmon401")){sessionStorage.setItem("slmon401","1");location.replace(location.pathname+"?r="+Date.now());return}
+  $("#loading").innerHTML=/401/.test(e.message)
+    ?`<span class="text-red-500">로그인이 필요합니다 (HTTP 401) — 주소창에서 새로 고침하거나 브라우저를 다시 열어 비밀번호를 넣어 주세요.</span>`
+    :`<span class="text-red-500">데이터 없음 — screen.py 실행 후 표시됩니다 (${esc(e.message)})</span>`});
 </script>
 </body>
 </html>
