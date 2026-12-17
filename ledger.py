@@ -151,7 +151,8 @@ def run(reset=False):
                                            "dtc", "bal_chg5", "ret5", "cap", "catalyst", "source", "recorded")}
 
     lv = live.sort_values("date", ascending=False)
-    allx = pd.concat([lv, bt], ignore_index=True) if len(bt) else lv
+    parts = [x for x in (lv, bt) if len(x)]
+    allx = pd.concat(parts, ignore_index=True) if len(parts) > 1 else (parts[0].copy() if parts else lv.copy())
     allx["month"] = pd.to_datetime(allx["date"]).dt.strftime("%Y-%m")
     closed = allx[allx["status"] == "closed"]
     monthly = (closed.assign(ex=closed["ret"] - closed["mkt"]).groupby(["month", "source"])
