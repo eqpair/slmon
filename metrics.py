@@ -289,6 +289,7 @@ def build(since=S.START_DEFAULT):
     long_setup = ignition & (bal_chg5 < T["long_bal_chg5_max"])
     if T["long_in600"]:
         long_setup = long_setup & in600
+    long_setup = long_setup & (cap >= T["long_min_cap"])
     out["long_setup"] = long_setup
     rank_score = fuel + out["catalyst"] + bonus.values[:, None]
     out.update(watch=watch, live=live, rank_score=rank_score.where(mask))
