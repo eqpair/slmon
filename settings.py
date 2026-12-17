@@ -95,7 +95,8 @@ T = {
     "long_bal_chg5_max": 0.0,
     "long_in600": True,
     # 스퀴즈형 매매 규칙 (종가 기준): 목표 +tp 또는 손절 sl 또는 최대 hold일 (entry_research.py --exits 로 고름)
-    "long_tp": 0.15,
+    # 2026-12-17 실데이터: 목표가를 두면 큰 상승을 놓쳐 나빠짐. 목표 없음·손절 -10%·20일이 두 기간 모두 시장 대비 +0.7% / +3.3%
+    "long_tp": None,
     "long_sl": -0.10,
     "long_hold": 20,
 

@@ -160,7 +160,7 @@ def show(res):
     lt = res.get("long_trades")
     if lt and lt["all"].get("trades"):
         x = lt["all"]
-        print(f"\n롱 진입 후보 매매 규칙 (목표 {pc(lt['rule']['tp'])} 손절 {pc(lt['rule']['sl'])} 최대 {lt['rule']['hold']}일): "
+        print(f"\n롱 진입 후보 매매 규칙 (목표 {pc(lt['rule']['tp']) if lt['rule']['tp'] is not None else '없음'} 손절 {pc(lt['rule']['sl'])} 최대 {lt['rule']['hold']}일): "
               f"매매 {x['trades']}건 평균 {pc(x['ret'])} 시장 대비 {pc(x['ex'])} 승률 {pc(x['win'])} 평균 {x['days']:.1f}일 "
               f"목표 도달 {pc(x['tp_share'])} 손절 {pc(x['sl_share'])}")
     print("\n커버 성격별 이후 수익률")

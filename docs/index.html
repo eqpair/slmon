@@ -193,7 +193,7 @@ function pain(){
 
 function longLine(){const L=B&&B.long_trades; if(!L||!L.all||!L.all.trades) return "";
   const x=L.all,r=L.rule;
-  return ` 매매 규칙(종가 매수, 목표 ${pct(r.tp,0)} · 손절 ${pct(r.sl,0)} · 최대 ${r.hold}일) 과거 ${x.trades}건: 평균 ${pct(x.ret)}, 시장 대비 ${pct(x.ex)}, 이긴 비율 ${pc(x.win,0)}, 평균 ${num(x.days,1)}일 보유, 목표 도달 ${pc(x.tp_share,0)} · 손절 ${pc(x.sl_share,0)}. 수수료·세금 미반영.`}
+  return ` 매매 규칙(종가 매수, 목표 ${r.tp==null?"없음":pct(r.tp,0)} · 손절 ${pct(r.sl,0)} · 최대 ${r.hold}일) 과거 ${x.trades}건: 평균 ${pct(x.ret)}, 시장 대비 ${pct(x.ex)}, 이긴 비율 ${pc(x.win,0)}, 평균 ${num(x.days,1)}일 보유, 손절 ${pc(x.sl_share,0)}. 이긴 매매는 적지만 크게 이기고 진 매매는 작게 지는 구조. 수수료·세금 미반영.`}
 
 function covers(){
   const rows=(D.covers||{})[COV]||[];
