@@ -307,6 +307,8 @@ def build(since=S.START_DEFAULT):
     out["fwd_ret1"] = close.shift(-1) / close - 1
     # 이후 20거래일 중 최고가까지의 상승 폭 (스퀴즈의 크기)
     out["fwd_max20"] = close[::-1].rolling(20, min_periods=1).max()[::-1].shift(-1) / close - 1
+    # 이후 20거래일 중 최저가까지의 하락 폭 (진입 후 견뎌야 하는 깊이)
+    out["fwd_min20"] = close[::-1].rolling(20, min_periods=1).min()[::-1].shift(-1) / close - 1
 
     # ── 저장 (long) ──
     keep = mask | in600
