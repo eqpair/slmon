@@ -110,7 +110,10 @@ def main():
     ap.add_argument("--top", type=int, default=20)
     ap.add_argument("--min-days", type=int, default=30)
     ap.add_argument("--exits", action="store_true", help="Long Setup에 목표·손절·보유일 규칙을 바꿔 가며 매매 시뮬레이션")
+    ap.add_argument("--caps", action="store_true", help="Long Setup을 시총 기준별로 잘라 매매 규칙 비교")
     a = ap.parse_args()
+    if a.caps:
+        return caps(a.split)
     if a.exits:
         return exits(a.split)
     d = load()
@@ -149,6 +152,25 @@ def main():
     print(f"\n== 앞·뒤 기간 모두 시장보다 나았던 조합 (두 기간 중 낮은 쪽 초과20일 순) 상위 {a.top}")
     for _, b, combo, s, t in both[:a.top]:
         print(f"\n[{b}] {' + '.join(combo) or '(조건 없음)'}\n   앞 {fmt(s)}\n   뒤 {fmt(t)}")
+
+
+def caps(split):
+    """시총 기준별 Long Setup (+ 점화 + 잔고 감소를 semon 600 밖까지 넓힌 안) 매매 결과."""
+    pn = pd.read_parquet(S.DERIVED / "panel.parquet")
+    wide = trade._wide(pn)
+    p = lambda v: f"{v * 100:+5.1f}%"
+    f = lambda x: (f"{x['trades']:>5,} {x['stocks']:>4} {p(x['ret'])} {p(x['ex']):>7} {x['win'] * 100:3.0f}% {x['days']:4.1f}"
+                   if x["trades"] else f"{0:>5} {'':>4} {'—':>6} {'—':>7} {'—':>4} {'—':>4}")
+    ign_dec = pn["ignition"] & pn["scored"] & (pn["bal_chg5"] < 0)
+    print(f"목표 없음 · 최대 20일 | 앞 ~{split} | 뒤 {split}~   (매매 종목 평균 시장대비 승률 일수)")
+    for base, bm in (("600 안", ign_dec & pn["in600"]), ("전체", ign_dec)):
+        for cap in (0, 3e11, 5e11, 1e12, 2e12, 5e12):
+            m = bm & (pn["cap"] >= cap)
+            for sl in (-0.07, -0.10, None):
+                tr = trade.simulate(pn, m, None, sl, 20, wide)
+                a_, b_ = trade.summary(tr[tr["date"] < split]), trade.summary(tr[tr["date"] >= split])
+                capl = "전부" if cap == 0 else (f"{cap / 1e12:g}조+" if cap >= 1e12 else f"{cap / 1e8:,.0f}억+")
+                print(f"{base:5s} 시총 {capl:>7} 손절 {'-' if sl is None else f'{sl:.0%}':>5} | {f(a_)} | {f(b_)}")
 
 
 def exits(split):
