@@ -21,6 +21,8 @@ DERIVED = DATA / "derived"        # 계산 결과 (panel.parquet 등)
 OUT_DIR = Path(os.environ.get("SLMON_OUT", str(BASE / "docs" / "data")))
 OUT_JSON = OUT_DIR / "slmon.json"
 BACKTEST_JSON = OUT_DIR / "backtest.json"
+LEDGER = DATA / "ledger" / "long_ledger.parquet"   # 롱 진입 후보 실제 기록 (지우지 말 것)
+LEDGER_JSON = OUT_DIR / "ledger.json"
 
 # ── 수집 ────────────────────────────────────────────────────────────
 START_DEFAULT = "2025-03-31"      # 공매도 전면 재개일. 금지 이전 백필은 --start로 지정

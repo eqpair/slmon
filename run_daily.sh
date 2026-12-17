@@ -9,6 +9,7 @@ echo "===== $(date '+%Y-%m-%d %H:%M:%S') 시작"
 $PY collect.py daily
 $PY metrics.py
 $PY screen.py --print
+$PY ledger.py                         # 롱 진입 후보 기록장 (docs/data/ledger.json)
 $PY backtest.py --json > /dev/null   # 화면 Validation 표용 docs/data/backtest.json
 ./publish_pages.sh                   # GitHub Pages (켜 둔 경우만)
 echo "===== $(date '+%Y-%m-%d %H:%M:%S') 끝"

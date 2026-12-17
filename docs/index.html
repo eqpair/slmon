@@ -103,7 +103,7 @@ $("#nav").innerHTML=NAV.map(n=>n.home
   :`<a href="${n.href}" class="px-3 py-1 text-xs rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors font-medium${n.cur?" pill-on":""}"${n.cur?' aria-current="page"':""}>${esc(n.label)}</a>`).join("");
 const get=u=>fetch(u+"?t="+Date.now()).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
 
-let D,B,COV="loss",SORT={};
+let D,B,L,COV="loss",SORT={},LT="live";
 
 // ── 1. Market ──
 function market(){
@@ -195,6 +195,27 @@ function longLine(){const L=B&&B.long_trades; if(!L||!L.all||!L.all.trades) retu
   const x=L.all,r=L.rule;
   return ` 매매 규칙(종가 매수, 목표 ${r.tp==null?"없음":pct(r.tp,0)} · 손절 ${pct(r.sl,0)} · 최대 ${r.hold}일) 과거 ${x.trades}건: 평균 ${pct(x.ret)}, 시장 대비 ${pct(x.ex)}, 이긴 비율 ${pc(x.win,0)}, 평균 ${num(x.days,1)}일 보유, 손절 ${pc(x.sl_share,0)}. 이긴 매매는 적지만 크게 이기고 진 매매는 작게 지는 구조. 수수료·세금 미반영.`}
 
+function ledger(){
+  if(!L) return "";
+  const r=L.rule||{}, sl=L.stats||{}, lv=sl.live||{}, bt=sl.backtest||{};
+  const tile=(lab,ko,x)=>`<div class="metric"><div class="k">${lab}<span class="ko">${ko}</span></div>
+    <div class="v ${tone(x.ex)}">${x.trades?pct(x.ex):"—"}</div><div class="d">종료 ${x.trades||0}건 · 보유 ${x.open||0} · 평균 ${pct(x.ret)} · 이긴 비율 ${pc(x.win,0)} · ${num(x.days,1)}일 · 손절 ${pc(x.stop_share,0)}</div></div>`;
+  const row=t=>`<tr><td class="nm"><b>${esc(t.name)}</b><small>${esc(t.ticker)}</small></td><td class="sec">${esc(t.sector)}</td><td>${esc(t.date)}</td>
+    <td>${t.entry==null?"—":Math.round(t.entry).toLocaleString()}</td><td>${t.days??0}</td><td class="${tone(t.ret)}">${pct(t.ret)}</td><td class="${tone((t.ret||0)-(t.mkt||0))}">${pct((t.ret||0)-(t.mkt||0))}</td>
+    <td class="up">${pct(t.max)}</td><td class="dn">${pct(t.min)}</td><td>${t.status==="open"?'<span class="tag cat">보유 중</span>':({stop:'<span class="tag loss">손절</span>',time:'<span class="tag">20일</span>',target:'<span class="tag info">목표</span>'}[t.exit]||"")}${t.exit_date?` <small style="color:var(--ink3)">${esc(t.exit_date)}</small>`:""}</td>
+    <td>${num(t.fuel,0)}</td><td class="${tone(t.loss_rate)}">${pct(t.loss_rate)}</td><td class="${tone(t.bal_chg5)}">${pct(t.bal_chg5)}</td><td>${won(t.cap)}</td></tr>`;
+  const head=`<thead><tr><th class="l">Stock<span class="ko">종목</span></th><th class="l">Sector</th><th>Signal<span class="ko">뜬 날</span></th><th>Entry<span class="ko">기록 종가</span></th>
+    <th>Days<span class="ko">보유일</span></th><th>Return<span class="ko">수익률</span></th><th>vs Mkt<span class="ko">시장 대비</span></th><th>Max<span class="ko">최고</span></th><th>Min<span class="ko">최저</span></th>
+    <th>Status<span class="ko">상태</span></th><th>Fuel<span class="ko">뜬 날</span></th><th>Short P&L<span class="ko">뜬 날</span></th><th>SI 5D<span class="ko">뜬 날</span></th><th>Cap</th></tr></thead>`;
+  const sets={live:(L.open||[]).concat(L.closed_live||[]),backtest:(L.open_backtest||[]).concat(L.closed_backtest||[])};
+  const rows=sets[LT]||[];
+  return `<section class="panel p-5 md:p-6 mb-6"><div class="ptitle"><h2><span class="step">★</span>Long Ledger <span class="ko-i">롱 진입 후보 기록장 — 뜬 날 값 그대로 고정 기록</span></h2>
+    <p>규칙: 뜬 날 종가 매수 · 손절 ${pct(r.sl,0)} · 목표 ${r.tp==null?"없음":pct(r.tp,0)} · 최대 ${r.hold}일. 실제 기록은 ${esc(L.started||"오늘")}부터. 그 전은 같은 규칙의 백테스트로 따로 집계. 수수료·세금 미반영.</p></div>
+    <div class="metrics" style="max-width:900px;grid-template-columns:repeat(2,minmax(0,1fr))">${tile("Live","실제 기록 · 시장 대비 평균",lv)}${tile("Backtest","기록 시작 전 백테스트 · 시장 대비 평균",bt)}</div>
+    <div class="tabs" id="led-tabs" style="margin:14px 0 8px"><button data-l="live" class="${LT==="live"?"on":""}">실제 기록 ${sets.live.length}</button><button data-l="backtest" class="${LT==="backtest"?"on":""}">백테스트 최근 ${sets.backtest.length}</button></div>
+    ${rows.length?`<div class="scroll"><table>${head}<tbody>${rows.map(row).join("")}</tbody></table></div>`:'<div class="empty">아직 기록이 없습니다. Long Setup 종목이 뜨면 그날부터 적힙니다.</div>'}</section>`;
+}
+
 function covers(){
   const rows=(D.covers||{})[COV]||[];
   const n=(D.counts||{}).cover_types||{};
@@ -253,19 +274,21 @@ function method(){
 function render(){
   $("#app").innerHTML=market()
     +listPanel("★","long","Long Setup","롱 진입 후보 — 점화 중 숏이 줄기 시작한 유동성 종목",`점화 + 공매도 잔고 5일 감소 + semon 600 + 시총 ${won((D.params||{}).long_min_cap)} 이상. 2025·2026 두 기간 모두 시장 대비 나았던 조합.`+hitLine("롱 진입 후보")+longLine(),D.long_setup||[])
+    +ledger()
     +listPanel(2,"live","Live","진행 중 — 숏이 손실을 보며 되사는 중","연료 상위 30% · 급등(5일 +10% 또는 3σ) · 거래량 2배 · 손실 커버. 이미 오른 뒤 잡히는 경우가 많아 매수 신호가 아니라 모니터."+hitLine("진행 중"),D.live||[],{small:true})
     +listPanel(3,"ign","Ignition","점화 — 터지기 시작하는 종목","연료 상위 30% · 숏 손실 · 오르기 시작 · 거래량 증가 · 커버 신호, 아직 급등 전."+hitLine("점화"),D.ignition||[])
     +listPanel(4,"watch","Watch","감시 후보 — 연료가 많고 숏이 손실 중","연료 상위 20% · 숏 평가손실 > 0. 연료 + 촉매 + 시장 가산점 순."+hitLine("감시 후보"),D.watch||[])
     +pain()+covers()+sectors()
     +listPanel(8,"si","Short Interest","잔고 비중 상위","공매도 순보유잔고 ÷ 상장주식수 (KRX, T+2). 보고 기준 초과분만 집계돼 실제보다 작음.",D.top_si||[])
     +validation()+method();
+  document.querySelectorAll("#led-tabs button").forEach(b=>b.onclick=()=>{LT=b.dataset.l;render()});
   document.querySelectorAll("#pain-tabs button").forEach(b=>b.onclick=()=>{PAIN=b.dataset.p;render()});
   document.querySelectorAll("#cov-tabs button").forEach(b=>b.onclick=()=>{COV=b.dataset.c;render()});
   document.querySelectorAll("th[data-t]").forEach(h=>h.onclick=()=>{const t=h.dataset.t,k=h.dataset.k,s=SORT[t];SORT[t]=[k,s&&s[0]===k?-s[1]:-1];render()});
 }
 
-Promise.all([get("data/slmon.json"),get("data/backtest.json").catch(()=>null)]).then(([d,b])=>{
-  D=d; B=b; $("#loading").remove();
+Promise.all([get("data/slmon.json"),get("data/backtest.json").catch(()=>null),get("data/ledger.json").catch(()=>null)]).then(([d,b,l])=>{
+  D=d; B=b; L=l; $("#loading").remove();
   const a=d.data_asof||{};
   $("#status").innerHTML=`Last Update: <span class="font-medium text-gray-700">${esc(d.generated)}</span> &nbsp;|&nbsp; As of: <span class="font-medium text-gray-700">${esc(d.asof)} 장 마감</span>`
     +` &nbsp;|&nbsp; <span class="text-gray-400">공매도 거래 ${esc(a.price_trade)} · 잔고 ${esc(a.balance)} (T+2) · 대차 ${esc(a.lending)} (T+1)</span> &nbsp;|&nbsp; Market: <b class="text-gray-700">KRX</b>`;
