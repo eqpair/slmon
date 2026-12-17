@@ -60,12 +60,20 @@ def run(since="2025-04-01"):
                 "fwd_ret20_median": _r(x["fwd_ret20"].median()),
                 "fwd_max20": _r(x["fwd_max20"].mean()) if "fwd_max20" in x else None}
 
-    res["lists"] = [grp(d["watch"], "감시 후보"), grp(d["ignition"], "점화"), grp(d["live"], "진행 중"),
+    res["lists"] = [grp(d["watch"], "감시 후보"), grp(d["ignition"], "점화"), grp(d["long_setup"], "롱 진입 후보") if "long_setup" in d else grp(d["ignition"] & False, "롱 진입 후보"), grp(d["live"], "진행 중"),
                     grp(d["covering"], "커버링 진행"), grp(d["fuel"] >= T["watch_fuel_min"], "연료 80+ (손실 조건 없이)"),
                     grp(pd.Series(True, index=d.index), "채점 대상 전체")]
     if "pain" in d:
         res["lists"].insert(4, grp(d["pain"], "손실 한도 돌파 (+15%)"))
     res["market"] = market_check(pn, d, since, last_eval, base)
+    if "long_setup" in pn:
+        import trade
+        m = pn["long_setup"] & pn["scored"] & (pn["date"] >= since)
+        tr = trade.simulate(pn, m, T["long_tp"], T["long_sl"], T["long_hold"])
+        res["long_trades"] = {"rule": {"tp": T["long_tp"], "sl": T["long_sl"], "hold": T["long_hold"]},
+                              "all": {k: _r(v) if isinstance(v, float) else v for k, v in trade.summary(tr).items()},
+                              "recent": [{"date": str(r.date.date()), "ticker": r.ticker, "ret": _r(r.ret), "ex": _r(r.ex),
+                                          "days": int(r.days), "exit": r.exit} for r in tr.tail(30).itertuples()]}
 
     d["fuel_dec"] = d.groupby("date")["fuel"].transform(lambda s: pd.qcut(s.rank(method="first"), 10, labels=False)
                                                         if s.notna().sum() >= 10 else np.nan)
@@ -149,6 +157,12 @@ def show(res):
         for g in mc["rows"]:
             print(f"  {g['name']:28s} {g['days']:>4}일  발생률 {pc(g['hit']):>6s} vs {pc(g['hit_off']):>6s} ({g['lift'] or 0:.2f}배) "
                   f"| 초과 5일 {pc(g['ex5']):>6s} vs {pc(g['ex5_off']):>6s} · 20일 {pc(g['ex20']):>6s} vs {pc(g['ex20_off']):>6s}")
+    lt = res.get("long_trades")
+    if lt and lt["all"].get("trades"):
+        x = lt["all"]
+        print(f"\n롱 진입 후보 매매 규칙 (목표 {pc(lt['rule']['tp'])} 손절 {pc(lt['rule']['sl'])} 최대 {lt['rule']['hold']}일): "
+              f"매매 {x['trades']}건 평균 {pc(x['ret'])} 시장 대비 {pc(x['ex'])} 승률 {pc(x['win'])} 평균 {x['days']:.1f}일 "
+              f"목표 도달 {pc(x['tp_share'])} 손절 {pc(x['sl_share'])}")
     print("\n커버 성격별 이후 수익률")
     for g in res["cover_types"]:
         print(f"  {g['name']:7s} n={g['n']:>6,} 5일 {pc(g['fwd_ret5']):>7s} 20일 {pc(g['fwd_ret20']):>7s} 발생률 {pc(g['hit_rate'])}")

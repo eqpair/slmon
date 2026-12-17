@@ -111,6 +111,7 @@ def build(date=None):
     watch = sc[sc["watch"]].sort_values("rank_score", ascending=False)
     live = sc[sc["live"]].sort_values("fuel", ascending=False)
     ign = sc[sc["ignition"]].sort_values("rank_score", ascending=False)
+    lng = sc[sc["long_setup"]].sort_values("rank_score", ascending=False) if "long_setup" in sc else sc.iloc[:0]
     cov = sc[sc["covering"]].sort_values(["n_cover", "fuel"], ascending=False)
     top_si = sc.sort_values("bal_pct", ascending=False)
 
@@ -119,7 +120,7 @@ def build(date=None):
     pos = dates.searchsorted(day)
     asof = lambda lag: str(dates.iloc[pos - lag].date()) if pos - lag >= 0 else None
     res = {
-        "version": "slmon_v0.4",
+        "version": "slmon_v0.5",
         "generated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
         "asof": str(day.date()),
         "data_asof": {"price_trade": str(day.date()), "balance": asof(S.LAG_BALANCE), "lending": asof(S.LAG_LENDING)},
@@ -135,11 +136,12 @@ def build(date=None):
             "reflex_M": _clean(m.get("reflex_M"))},
         "market": market_summary(day),
         "market_hist": market_hist(mk, day),
-        "counts": {"scored": int(len(sc)), "watch": int(len(watch)), "ignition": int(len(ign)), "live": int(len(live)),
+        "counts": {"scored": int(len(sc)), "watch": int(len(watch)), "ignition": int(len(ign)), "long_setup": int(len(lng)), "live": int(len(live)),
                    "covering": int(len(cov)), "pain": int(sc["pain"].sum()) if "pain" in sc else 0,
                    "cover_types": {k: int((cov["cover_type"] == k).sum()) for k in ("loss", "info", "profit", "other")}},
         "watch": rows(watch, T["list_max"]),
         "ignition": rows(ign, T["list_max"]),
+        "long_setup": rows(lng, T["list_max"]),
         "live": rows(live, T["list_max"]),
         "covers": {k: rows(cov[cov["cover_type"] == k], T["list_max"]) for k in ("loss", "info", "profit")},
         "top_si": rows(top_si, T["list_max"]),
@@ -165,7 +167,7 @@ def print_summary(res):
           f"커버링 {res['counts']['covering']} {res['counts']['cover_types']}")
     fmt = lambda v, p=True, sg=True: "—" if v is None else (
         (f"{v * 100:+.1f}%" if sg else f"{v * 100:.2f}%") if p else f"{v:.1f}")
-    for key, title in (("live", "진행 중 (Live)"), ("ignition", "점화 (Ignition)"), ("watch", "감시 후보 (Watch)")):
+    for key, title in (("long_setup", "롱 진입 후보 (Long Setup)"), ("live", "진행 중 (Live)"), ("ignition", "점화 (Ignition)"), ("watch", "감시 후보 (Watch)")):
         print(f"\n-- {title}")
         for r in res[key][:20]:
             print(f"{r['name'][:10]:10s} {r['ticker']} 연료 {fmt(r['fuel'], False):>5} 촉매 {r.get('catalyst') or 0:>3.0f} "

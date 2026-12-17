@@ -90,6 +90,14 @@ T = {
     "live_fuel_min": 70,
     "small_cap": 3e11,            # 시총 3천억 미만 진행 중은 이후 20일 -5.7% (주의 표시)
     "list_max": 40,
+    # Long Setup (v0.5, 롱 진입 후보): 점화 + 공매도 잔고 5일 감소 + 유동성(semon 600)
+    # entry_research.py: 2025·2026 두 기간 모두 시장 대비 초과(20일 +0.7%/+1.3%)였던 유일한 조합
+    "long_bal_chg5_max": 0.0,
+    "long_in600": True,
+    # 스퀴즈형 매매 규칙 (종가 기준): 목표 +tp 또는 손절 sl 또는 최대 hold일 (entry_research.py --exits 로 고름)
+    "long_tp": 0.15,
+    "long_sl": -0.10,
+    "long_hold": 20,
 
     # 촉매 (합계 최대 +30)
     "cat_earn_before": 5,         # 실적 발표 전 5거래일

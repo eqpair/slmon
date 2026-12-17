@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 import settings as S
+import trade
 
 T = S.T
 
@@ -108,7 +109,10 @@ def main():
     ap.add_argument("--split", default="2026-01-01")
     ap.add_argument("--top", type=int, default=20)
     ap.add_argument("--min-days", type=int, default=30)
+    ap.add_argument("--exits", action="store_true", help="Long Setup에 목표·손절·보유일 규칙을 바꿔 가며 매매 시뮬레이션")
     a = ap.parse_args()
+    if a.exits:
+        return exits(a.split)
     d = load()
     tr, te = d[d["date"] < a.split], d[d["date"] >= a.split]
     print(f"앞 기간 {tr['date'].min().date()}~{tr['date'].max().date()} · 뒤 기간 {te['date'].min().date()}~{te['date'].max().date()}")
@@ -145,6 +149,27 @@ def main():
     print(f"\n== 앞·뒤 기간 모두 시장보다 나았던 조합 (두 기간 중 낮은 쪽 초과20일 순) 상위 {a.top}")
     for _, b, combo, s, t in both[:a.top]:
         print(f"\n[{b}] {' + '.join(combo) or '(조건 없음)'}\n   앞 {fmt(s)}\n   뒤 {fmt(t)}")
+
+
+def exits(split):
+    pn = pd.read_parquet(S.DERIVED / "panel.parquet")
+    wide = trade._wide(pn)
+    sets = {"롱 진입 후보": pn["long_setup"] & pn["scored"], "점화": pn["ignition"] & pn["scored"]}
+    p = lambda v: f"{v * 100:+5.1f}%"
+    for name, m in sets.items():
+        print(f"\n== {name}: 종가 매수 → 목표/손절/최대 보유일 (앞 ~{split} | 뒤 {split}~)")
+        print(f"{'목표':>5} {'손절':>5} {'보유':>3} | {'앞: 매매':>8} {'평균':>6} {'시장대비':>7} {'승률':>4} {'일수':>4} | "
+              f"{'뒤: 매매':>8} {'평균':>6} {'시장대비':>7} {'승률':>4} {'일수':>4} 목표도달 손절")
+        for tp in (0.10, 0.15, 0.20, 0.30, None):
+            for sl in (-0.07, -0.10, -0.15, None):
+                for hold in (10, 20):
+                    tr = trade.simulate(pn, m, tp, sl, hold, wide)
+                    a_, b_ = trade.summary(tr[tr["date"] < split]), trade.summary(tr[tr["date"] >= split])
+                    if not a_["trades"] or not b_["trades"]:
+                        continue
+                    f = lambda x: f"{x['trades']:>8,} {p(x['ret'])} {p(x['ex']):>7} {x['win'] * 100:3.0f}% {x['days']:4.1f}"
+                    print(f"{'-' if tp is None else f'{tp:.0%}':>5} {'-' if sl is None else f'{sl:.0%}':>5} {hold:>3} | {f(a_)} | {f(b_)} "
+                          f"{b_['tp_share'] * 100:4.0f}% {b_['sl_share'] * 100:4.0f}%")
 
 
 if __name__ == "__main__":
