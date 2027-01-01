@@ -1,0 +1,1217 @@
+{
+ "since": "2025-04-01",
+ "until": "2026-12-01",
+ "rows": 295333,
+ "days": 407,
+ "events": 2253,
+ "base_rate": 0.0712,
+ "lists": [
+  {
+   "name": "감시 후보",
+   "n": 42569,
+   "stocks": 1007,
+   "hit_rate": 0.1027,
+   "lift": 1.44,
+   "fwd_ret5": 0.0017,
+   "fwd_ret20": 0.0086,
+   "fwd_ret20_median": -0.0266,
+   "fwd_max20": 0.1473
+  },
+  {
+   "name": "점화",
+   "n": 3344,
+   "stocks": 709,
+   "hit_rate": 0.1151,
+   "lift": 1.62,
+   "fwd_ret5": 0.0026,
+   "fwd_ret20": 0.0182,
+   "fwd_ret20_median": -0.0214,
+   "fwd_max20": 0.1451
+  },
+  {
+   "name": "롱 진입 후보",
+   "n": 902,
+   "stocks": 196,
+   "hit_rate": 0.1508,
+   "lift": 2.12,
+   "fwd_ret5": 0.01,
+   "fwd_ret20": 0.0554,
+   "fwd_ret20_median": 0.0195,
+   "fwd_max20": 0.1647
+  },
+  {
+   "name": "진행 중",
+   "n": 1919,
+   "stocks": 488,
+   "hit_rate": 0.2006,
+   "lift": 2.82,
+   "fwd_ret5": -0.0049,
+   "fwd_ret20": -0.003,
+   "fwd_ret20_median": -0.0561,
+   "fwd_max20": 0.1768
+  },
+  {
+   "name": "손실 한도 돌파 (+15%)",
+   "n": 18240,
+   "stocks": 1305,
+   "hit_rate": 0.1186,
+   "lift": 1.67,
+   "fwd_ret5": 0.0018,
+   "fwd_ret20": -0.0005,
+   "fwd_ret20_median": -0.051,
+   "fwd_max20": 0.18
+  },
+  {
+   "name": "커버링 진행",
+   "n": 96834,
+   "stocks": 1565,
+   "hit_rate": 0.0799,
+   "lift": 1.12,
+   "fwd_ret5": 0.0018,
+   "fwd_ret20": 0.0135,
+   "fwd_ret20_median": -0.0194,
+   "fwd_max20": 0.1459
+  },
+  {
+   "name": "연료 80+ (손실 조건 없이)",
+   "n": 59304,
+   "stocks": 1028,
+   "hit_rate": 0.1017,
+   "lift": 1.43,
+   "fwd_ret5": 0.0023,
+   "fwd_ret20": 0.012,
+   "fwd_ret20_median": -0.0171,
+   "fwd_max20": 0.144
+  },
+  {
+   "name": "채점 대상 전체",
+   "n": 295333,
+   "stocks": 1793,
+   "hit_rate": 0.0712,
+   "lift": 1.0,
+   "fwd_ret5": 0.003,
+   "fwd_ret20": 0.0151,
+   "fwd_ret20_median": -0.0152,
+   "fwd_max20": 0.1428
+  }
+ ],
+ "market": {
+  "basket_base_hit": 0.0996,
+  "base_rate": 0.0712,
+  "rows": [
+   {
+    "name": "M1 잔고 상위 절반 감소",
+    "key": "m1",
+    "days": 51,
+    "hit": 0.0976,
+    "hit_off": 0.0999,
+    "lift": 0.98,
+    "ex5": -0.0158,
+    "ex20": -0.0486,
+    "ex5_off": -0.0083,
+    "ex20_off": -0.0377
+   },
+   {
+    "name": "M2 공매도 비중 급락",
+    "key": "m2",
+    "days": 17,
+    "hit": 0.0482,
+    "hit_off": 0.1018,
+    "lift": 0.47,
+    "ex5": -0.0218,
+    "ex20": -0.0875,
+    "ex5_off": -0.0087,
+    "ex20_off": -0.037
+   },
+   {
+    "name": "M3 대차 상환 급증",
+    "key": "m3",
+    "days": 7,
+    "hit": 0.1686,
+    "hit_off": 0.0984,
+    "lift": 1.71,
+    "ex5": -0.0208,
+    "ex20": -0.027,
+    "ex5_off": -0.009,
+    "ex20_off": -0.0393
+   },
+   {
+    "name": "M4 Reflex 반등",
+    "key": "m4",
+    "days": 15,
+    "hit": 0.1373,
+    "hit_off": 0.0982,
+    "lift": 1.4,
+    "ex5": -0.0318,
+    "ex20": -0.0417,
+    "ex5_off": -0.0084,
+    "ex20_off": -0.039
+   },
+   {
+    "name": "M5 동반 커버링 (바스켓 초과 상승)",
+    "key": "m5",
+    "days": 22,
+    "hit": 0.1473,
+    "hit_off": 0.0969,
+    "lift": 1.52,
+    "ex5": -0.0107,
+    "ex20": -0.0539,
+    "ex5_off": -0.0092,
+    "ex20_off": -0.0383
+   },
+   {
+    "name": "집단 커버링 ON",
+    "key": "on",
+    "days": 13,
+    "hit": 0.1154,
+    "hit_off": 0.0991,
+    "lift": 1.16,
+    "ex5": -0.0331,
+    "ex20": -0.0782,
+    "ex5_off": -0.0084,
+    "ex20_off": -0.0378
+   }
+  ]
+ },
+ "long_trades": {
+  "rule": {
+   "tp": null,
+   "sl": -0.1,
+   "hold": 20
+  },
+  "all": {
+   "trades": 478,
+   "stocks": 199,
+   "ret": 0.0534,
+   "ex": 0.0117,
+   "median": -0.0008,
+   "win": 0.4958,
+   "win_ex": 0.387,
+   "days": 16.046,
+   "tp_share": 0.0,
+   "sl_share": 0.3368,
+   "worst": -0.2631,
+   "best": 1.6018
+  },
+  "recent": [
+   {
+    "date": "2026-01-27",
+    "ticker": "417200",
+    "ret": 0.2302,
+    "ex": 0.0898,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2026-11-20",
+    "ticker": "437730",
+    "ret": 0.5607,
+    "ex": 0.321,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-06-18",
+    "ticker": "445680",
+    "ret": 0.0726,
+    "ex": 0.0164,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-08-08",
+    "ticker": "450080",
+    "ret": -0.0536,
+    "ex": -0.0667,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-10-23",
+    "ticker": "450080",
+    "ret": -0.1086,
+    "ex": -0.1025,
+    "days": 18,
+    "exit": "sl"
+   },
+   {
+    "date": "2025-12-09",
+    "ticker": "450080",
+    "ret": -0.1424,
+    "ex": -0.1273,
+    "days": 7,
+    "exit": "sl"
+   },
+   {
+    "date": "2026-01-27",
+    "ticker": "450080",
+    "ret": 0.1113,
+    "ex": -0.0292,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2026-04-07",
+    "ticker": "450080",
+    "ret": 0.0958,
+    "ex": -0.1545,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2026-10-08",
+    "ticker": "450080",
+    "ret": -0.1408,
+    "ex": -0.0219,
+    "days": 4,
+    "exit": "sl"
+   },
+   {
+    "date": "2025-08-26",
+    "ticker": "454910",
+    "ret": 0.082,
+    "ex": -0.0318,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-09-24",
+    "ticker": "454910",
+    "ret": 0.0816,
+    "ex": 0.0103,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-10-31",
+    "ticker": "454910",
+    "ret": -0.1115,
+    "ex": -0.0701,
+    "days": 17,
+    "exit": "sl"
+   },
+   {
+    "date": "2025-12-05",
+    "ticker": "454910",
+    "ret": 0.0743,
+    "ex": 0.0265,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2026-01-08",
+    "ticker": "454910",
+    "ret": 0.2972,
+    "ex": 0.0898,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2026-02-25",
+    "ticker": "454910",
+    "ret": -0.2488,
+    "ex": -0.0722,
+    "days": 4,
+    "exit": "sl"
+   },
+   {
+    "date": "2026-04-28",
+    "ticker": "454910",
+    "ret": 0.0639,
+    "ex": 0.1368,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-04-22",
+    "ticker": "456040",
+    "ret": -0.0791,
+    "ex": -0.1301,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-06-27",
+    "ticker": "457190",
+    "ret": 0.0229,
+    "ex": -0.0023,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-08-12",
+    "ticker": "457190",
+    "ret": -0.1073,
+    "ex": -0.0898,
+    "days": 13,
+    "exit": "sl"
+   },
+   {
+    "date": "2025-09-25",
+    "ticker": "457190",
+    "ret": 0.1073,
+    "ex": 0.0413,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-12-15",
+    "ticker": "457190",
+    "ret": -0.1146,
+    "ex": -0.0853,
+    "days": 3,
+    "exit": "sl"
+   },
+   {
+    "date": "2026-04-24",
+    "ticker": "457190",
+    "ret": -0.148,
+    "ex": -0.1564,
+    "days": 10,
+    "exit": "sl"
+   },
+   {
+    "date": "2026-12-09",
+    "ticker": "457190",
+    "ret": 0.0365,
+    "ex": -0.0611,
+    "days": 14,
+    "exit": "time"
+   },
+   {
+    "date": "2025-09-04",
+    "ticker": "466100",
+    "ret": 0.3936,
+    "ex": 0.3011,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2026-11-12",
+    "ticker": "468530",
+    "ret": -0.1302,
+    "ex": -0.0785,
+    "days": 3,
+    "exit": "sl"
+   },
+   {
+    "date": "2025-12-17",
+    "ticker": "483650",
+    "ret": -0.1004,
+    "ex": -0.2091,
+    "days": 20,
+    "exit": "sl"
+   },
+   {
+    "date": "2026-01-26",
+    "ticker": "483650",
+    "ret": 0.1265,
+    "ex": -0.0351,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2026-04-16",
+    "ticker": "483650",
+    "ret": 0.2109,
+    "ex": 0.2025,
+    "days": 20,
+    "exit": "time"
+   },
+   {
+    "date": "2025-07-31",
+    "ticker": "489790",
+    "ret": -0.1052,
+    "ex": -0.1012,
+    "days": 8,
+    "exit": "sl"
+   },
+   {
+    "date": "2026-02-02",
+    "ticker": "489790",
+    "ret": 0.5079,
+    "ex": 0.4335,
+    "days": 20,
+    "exit": "time"
+   }
+  ]
+ },
+ "fuel_deciles": [
+  {
+   "name": "D1",
+   "n": 29707,
+   "stocks": 1265,
+   "hit_rate": 0.0385,
+   "lift": 0.54,
+   "fwd_ret5": 0.0012,
+   "fwd_ret20": 0.0078,
+   "fwd_ret20_median": -0.0231,
+   "fwd_max20": 0.1425,
+   "decile": 1
+  },
+  {
+   "name": "D2",
+   "n": 29520,
+   "stocks": 1414,
+   "hit_rate": 0.0522,
+   "lift": 0.73,
+   "fwd_ret5": 0.0029,
+   "fwd_ret20": 0.0206,
+   "fwd_ret20_median": -0.0127,
+   "fwd_max20": 0.1423,
+   "decile": 2
+  },
+  {
+   "name": "D3",
+   "n": 29470,
+   "stocks": 1470,
+   "hit_rate": 0.059,
+   "lift": 0.83,
+   "fwd_ret5": 0.0055,
+   "fwd_ret20": 0.0296,
+   "fwd_ret20_median": -0.009,
+   "fwd_max20": 0.1498,
+   "decile": 3
+  },
+  {
+   "name": "D4",
+   "n": 29519,
+   "stocks": 1500,
+   "hit_rate": 0.0638,
+   "lift": 0.9,
+   "fwd_ret5": 0.0045,
+   "fwd_ret20": 0.0199,
+   "fwd_ret20_median": -0.0125,
+   "fwd_max20": 0.1436,
+   "decile": 4
+  },
+  {
+   "name": "D5",
+   "n": 29549,
+   "stocks": 1483,
+   "hit_rate": 0.068,
+   "lift": 0.96,
+   "fwd_ret5": 0.0041,
+   "fwd_ret20": 0.0171,
+   "fwd_ret20_median": -0.0119,
+   "fwd_max20": 0.141,
+   "decile": 5
+  },
+  {
+   "name": "D6",
+   "n": 29425,
+   "stocks": 1470,
+   "hit_rate": 0.0756,
+   "lift": 1.06,
+   "fwd_ret5": 0.0048,
+   "fwd_ret20": 0.0162,
+   "fwd_ret20_median": -0.0134,
+   "fwd_max20": 0.1444,
+   "decile": 6
+  },
+  {
+   "name": "D7",
+   "n": 29462,
+   "stocks": 1413,
+   "hit_rate": 0.0738,
+   "lift": 1.04,
+   "fwd_ret5": 0.0026,
+   "fwd_ret20": 0.0104,
+   "fwd_ret20_median": -0.0164,
+   "fwd_max20": 0.1406,
+   "decile": 7
+  },
+  {
+   "name": "D8",
+   "n": 29527,
+   "stocks": 1275,
+   "hit_rate": 0.0777,
+   "lift": 1.09,
+   "fwd_ret5": 0.0002,
+   "fwd_ret20": 0.005,
+   "fwd_ret20_median": -0.0203,
+   "fwd_max20": 0.1361,
+   "decile": 8
+  },
+  {
+   "name": "D9",
+   "n": 29483,
+   "stocks": 1012,
+   "hit_rate": 0.0904,
+   "lift": 1.27,
+   "fwd_ret5": 0.002,
+   "fwd_ret20": 0.0107,
+   "fwd_ret20_median": -0.0178,
+   "fwd_max20": 0.1436,
+   "decile": 9
+  },
+  {
+   "name": "D10",
+   "n": 29671,
+   "stocks": 684,
+   "hit_rate": 0.1131,
+   "lift": 1.59,
+   "fwd_ret5": 0.0025,
+   "fwd_ret20": 0.0135,
+   "fwd_ret20_median": -0.0163,
+   "fwd_max20": 0.1444,
+   "decile": 10
+  }
+ ],
+ "items": [
+  {
+   "item": "F1_si",
+   "top10_hit": 0.1001,
+   "bottom10_hit": 0.0725,
+   "top10_ret20": 0.0071,
+   "bottom10_ret20": 0.0386,
+   "coverage": 1.0
+  },
+  {
+   "item": "F2_dtc",
+   "top10_hit": 0.0992,
+   "bottom10_hit": 0.0602,
+   "top10_ret20": 0.0206,
+   "bottom10_ret20": 0.0008,
+   "coverage": 1.0
+  },
+  {
+   "item": "F3_balchg",
+   "top10_hit": 0.0564,
+   "bottom10_hit": 0.0743,
+   "top10_ret20": -0.001,
+   "bottom10_ret20": 0.0211,
+   "coverage": 0.919
+  },
+  {
+   "item": "F4_loss",
+   "top10_hit": 0.0895,
+   "bottom10_hit": 0.0448,
+   "top10_ret20": 0.0049,
+   "bottom10_ret20": 0.0097,
+   "coverage": 1.0
+  },
+  {
+   "item": "F5_otm",
+   "top10_hit": 0.1081,
+   "bottom10_hit": 0.0557,
+   "top10_ret20": 0.009,
+   "bottom10_ret20": 0.0101,
+   "coverage": 1.0
+  },
+  {
+   "item": "F6_otmmax",
+   "top10_hit": 0.0668,
+   "bottom10_hit": 0.0639,
+   "top10_ret20": -0.0002,
+   "bottom10_ret20": 0.0167,
+   "coverage": 0.996
+  },
+  {
+   "item": "F7_benear",
+   "top10_hit": 0.0728,
+   "bottom10_hit": 0.0953,
+   "top10_ret20": 0.0149,
+   "bottom10_ret20": 0.0145,
+   "coverage": 1.0
+  },
+  {
+   "item": "F8_illiq",
+   "top10_hit": 0.0619,
+   "bottom10_hit": 0.0891,
+   "top10_ret20": 0.045,
+   "bottom10_ret20": 0.0189,
+   "coverage": 1.0
+  },
+  {
+   "item": "F9_lend",
+   "top10_hit": 0.0988,
+   "bottom10_hit": 0.09,
+   "top10_ret20": 0.0133,
+   "bottom10_ret20": 0.0617,
+   "coverage": 0.649
+  },
+  {
+   "item": "F10_lendvol",
+   "top10_hit": 0.0806,
+   "bottom10_hit": 0.1353,
+   "top10_ret20": 0.0278,
+   "bottom10_ret20": 0.0425,
+   "coverage": 0.564
+  },
+  {
+   "item": "F12_lossval",
+   "top10_hit": 0.095,
+   "bottom10_hit": 0.0591,
+   "top10_ret20": -0.0046,
+   "bottom10_ret20": 0.0094,
+   "coverage": 1.0
+  }
+ ],
+ "cover_types": [
+  {
+   "name": "loss",
+   "n": 29980,
+   "stocks": 1339,
+   "hit_rate": 0.1113,
+   "lift": 1.56,
+   "fwd_ret5": 0.0039,
+   "fwd_ret20": 0.0161,
+   "fwd_ret20_median": -0.0247,
+   "fwd_max20": 0.1607
+  },
+  {
+   "name": "info",
+   "n": 6642,
+   "stocks": 636,
+   "hit_rate": 0.0995,
+   "lift": 1.4,
+   "fwd_ret5": -0.0007,
+   "fwd_ret20": 0.0373,
+   "fwd_ret20_median": 0.0035,
+   "fwd_max20": 0.1358
+  },
+  {
+   "name": "profit",
+   "n": 45626,
+   "stocks": 1461,
+   "hit_rate": 0.0579,
+   "lift": 0.81,
+   "fwd_ret5": 0.0,
+   "fwd_ret20": 0.0079,
+   "fwd_ret20_median": -0.0184,
+   "fwd_max20": 0.1355
+  },
+  {
+   "name": "other",
+   "n": 14586,
+   "stocks": 1315,
+   "hit_rate": 0.0751,
+   "lift": 1.06,
+   "fwd_ret5": 0.0038,
+   "fwd_ret20": 0.0152,
+   "fwd_ret20_median": -0.0265,
+   "fwd_max20": 0.1529
+  }
+ ],
+ "cases": [
+  {
+   "ticker": "000660",
+   "name": "SK하이닉스",
+   "rows": [
+    {
+     "date": "2026-11-17",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "",
+     "n_cover": 0.0,
+     "bal_chg5": null,
+     "loss_rate": -0.2958,
+     "ret5": -0.0918,
+     "ignition": false,
+     "repay_surge": 1.41,
+     "event": false
+    },
+    {
+     "date": "2026-11-18",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "",
+     "n_cover": 0.0,
+     "bal_chg5": null,
+     "loss_rate": -0.2604,
+     "ret5": -0.0954,
+     "ignition": false,
+     "repay_surge": 1.41,
+     "event": false
+    },
+    {
+     "date": "2026-11-19",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "",
+     "n_cover": 0.0,
+     "bal_chg5": null,
+     "loss_rate": -0.2373,
+     "ret5": -0.0576,
+     "ignition": false,
+     "repay_surge": 1.41,
+     "event": false
+    },
+    {
+     "date": "2026-11-20",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "",
+     "n_cover": 0.0,
+     "bal_chg5": null,
+     "loss_rate": -0.2785,
+     "ret5": -0.0979,
+     "ignition": false,
+     "repay_surge": 1.51,
+     "event": false
+    },
+    {
+     "date": "2026-11-23",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "",
+     "n_cover": 1.0,
+     "bal_chg5": -0.2183,
+     "loss_rate": -0.2895,
+     "ret5": -0.0365,
+     "ignition": false,
+     "repay_surge": 1.51,
+     "event": false
+    },
+    {
+     "date": "2026-11-24",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "",
+     "n_cover": 1.0,
+     "bal_chg5": -0.1343,
+     "loss_rate": -0.2396,
+     "ret5": 0.0519,
+     "ignition": false,
+     "repay_surge": 1.51,
+     "event": false
+    },
+    {
+     "date": "2026-11-25",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "",
+     "n_cover": 1.0,
+     "bal_chg5": -0.2587,
+     "loss_rate": -0.3205,
+     "ret5": -0.1089,
+     "ignition": false,
+     "repay_surge": 1.34,
+     "event": false
+    },
+    {
+     "date": "2026-11-26",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "profit",
+     "n_cover": 2.0,
+     "bal_chg5": -0.1932,
+     "loss_rate": -0.2956,
+     "ret5": -0.1035,
+     "ignition": false,
+     "repay_surge": 5.91,
+     "event": false
+    },
+    {
+     "date": "2026-11-27",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "info",
+     "n_cover": 3.0,
+     "bal_chg5": -0.977,
+     "loss_rate": -0.2652,
+     "ret5": -0.0063,
+     "ignition": false,
+     "repay_surge": 5.91,
+     "event": false
+    },
+    {
+     "date": "2026-11-30",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "profit",
+     "n_cover": 3.0,
+     "bal_chg5": -0.965,
+     "loss_rate": -0.1608,
+     "ret5": 0.144,
+     "ignition": false,
+     "repay_surge": 5.91,
+     "event": false
+    },
+    {
+     "date": "2026-12-01",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "profit",
+     "n_cover": 3.0,
+     "bal_chg5": -0.9736,
+     "loss_rate": -0.1484,
+     "ret5": 0.084,
+     "ignition": false,
+     "repay_surge": 4.64,
+     "event": false
+    },
+    {
+     "date": "2026-12-02",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "profit",
+     "n_cover": 3.0,
+     "bal_chg5": -0.9648,
+     "loss_rate": -0.1184,
+     "ret5": 0.2581,
+     "ignition": false,
+     "repay_surge": 3.18,
+     "event": false
+    },
+    {
+     "date": "2026-12-03",
+     "fuel": null,
+     "watch": false,
+     "live": false,
+     "cover": "profit",
+     "n_cover": 2.0,
+     "bal_chg5": -0.9738,
+     "loss_rate": -0.08,
+     "ret5": 0.2658,
+     "ignition": false,
+     "repay_surge": 3.18,
+     "event": false
+    }
+   ]
+  },
+  {
+   "ticker": "006340",
+   "name": "대원전선",
+   "rows": [
+    {
+     "date": "2026-07-22",
+     "fuel": 96.6,
+     "watch": true,
+     "live": false,
+     "cover": "",
+     "n_cover": 0.0,
+     "bal_chg5": 0.1947,
+     "loss_rate": 0.0029,
+     "ret5": -0.0463,
+     "ignition": false,
+     "repay_surge": 2.81,
+     "event": false
+    },
+    {
+     "date": "2026-07-23",
+     "fuel": 97.0,
+     "watch": true,
+     "live": false,
+     "cover": "",
+     "n_cover": 0.0,
+     "bal_chg5": 0.2941,
+     "loss_rate": 0.1653,
+     "ret5": 0.0597,
+     "ignition": false,
+     "repay_surge": 2.81,
+     "event": false
+    },
+    {
+     "date": "2026-07-24",
+     "fuel": 96.8,
+     "watch": true,
+     "live": false,
+     "cover": "",
+     "n_cover": 1.0,
+     "bal_chg5": 0.1285,
+     "loss_rate": 0.0905,
+     "ret5": 0.1226,
+     "ignition": false,
+     "repay_surge": 2.45,
+     "event": false
+    },
+    {
+     "date": "2026-07-27",
+     "fuel": 96.7,
+     "watch": true,
+     "live": false,
+     "cover": "",
+     "n_cover": 1.0,
+     "bal_chg5": 0.0487,
+     "loss_rate": 0.1063,
+     "ret5": 0.2779,
+     "ignition": false,
+     "repay_surge": 2.45,
+     "event": false
+    },
+    {
+     "date": "2026-07-28",
+     "fuel": 96.7,
+     "watch": true,
+     "live": false,
+     "cover": "loss",
+     "n_cover": 2.0,
+     "bal_chg5": -0.0,
+     "loss_rate": 0.0673,
+     "ret5": 0.1486,
+     "ignition": false,
+     "repay_surge": 3.16,
+     "event": false
+    },
+    {
+     "date": "2026-07-29",
+     "fuel": 93.9,
+     "watch": false,
+     "live": false,
+     "cover": "",
+     "n_cover": 1.0,
+     "bal_chg5": 0.0447,
+     "loss_rate": -0.136,
+     "ret5": -0.0913,
+     "ignition": false,
+     "repay_surge": 3.16,
+     "event": false
+    },
+    {
+     "date": "2026-07-30",
+     "fuel": 90.9,
+     "watch": false,
+     "live": false,
+     "cover": "profit",
+     "n_cover": 2.0,
+     "bal_chg5": -0.0145,
+     "loss_rate": -0.1875,
+     "ret5": -0.2732,
+     "ignition": false,
+     "repay_surge": 3.16,
+     "event": false
+    },
+    {
+     "date": "2026-07-31",
+     "fuel": 95.8,
+     "watch": true,
+     "live": false,
+     "cover": "",
+     "n_cover": 0.0,
+     "bal_chg5": 0.1044,
+     "loss_rate": 0.0334,
+     "ret5": -0.0532,
+     "ignition": false,
+     "repay_surge": 2.73,
+     "event": false
+    },
+    {
+     "date": "2026-08-03",
+     "fuel": 95.9,
+     "watch": true,
+     "live": false,
+     "cover": "",
+     "n_cover": 0.0,
+     "bal_chg5": 0.2408,
+     "loss_rate": 0.042,
+     "ret5": -0.0622,
+     "ignition": false,
+     "repay_surge": 2.73,
+     "event": false
+    },
+    {
+     "date": "2026-08-04",
+     "fuel": 94.5,
+     "watch": true,
+     "live": false,
+     "cover": "loss",
+     "n_cover": 2.0,
+     "bal_chg5": -0.1301,
+     "loss_rate": 0.0941,
+     "ret5": 0.014,
+     "ignition": false,
+     "repay_surge": 2.73,
+     "event": false
+    },
+    {
+     "date": "2026-08-05",
+     "fuel": 96.5,
+     "watch": true,
+     "live": false,
+     "cover": "loss",
+     "n_cover": 2.0,
+     "bal_chg5": -0.1611,
+     "loss_rate": 0.2138,
+     "ret5": 0.3982,
+     "ignition": false,
+     "repay_surge": 1.98,
+     "event": false
+    },
+    {
+     "date": "2026-08-06",
+     "fuel": 94.6,
+     "watch": true,
+     "live": false,
+     "cover": "loss",
+     "n_cover": 2.0,
+     "bal_chg5": -0.1069,
+     "loss_rate": 0.1333,
+     "ret5": 0.3953,
+     "ignition": false,
+     "repay_surge": 1.98,
+     "event": false
+    },
+    {
+     "date": "2026-08-07",
+     "fuel": 93.1,
+     "watch": true,
+     "live": false,
+     "cover": "loss",
+     "n_cover": 2.0,
+     "bal_chg5": -0.2429,
+     "loss_rate": 0.0849,
+     "ret5": 0.0608,
+     "ignition": false,
+     "repay_surge": 0.88,
+     "event": false
+    },
+    {
+     "date": "2026-08-10",
+     "fuel": 93.7,
+     "watch": true,
+     "live": false,
+     "cover": "loss",
+     "n_cover": 2.0,
+     "bal_chg5": -0.2365,
+     "loss_rate": 0.1757,
+     "ret5": 0.1404,
+     "ignition": false,
+     "repay_surge": 0.88,
+     "event": false
+    }
+   ]
+  }
+ ],
+ "monthly": [
+  {
+   "m": "2025-04",
+   "watch": 2211,
+   "live": 24,
+   "events": 69
+  },
+  {
+   "m": "2025-05",
+   "watch": 2318,
+   "live": 89,
+   "events": 52
+  },
+  {
+   "m": "2025-06",
+   "watch": 2546,
+   "live": 135,
+   "events": 98
+  },
+  {
+   "m": "2025-07",
+   "watch": 2979,
+   "live": 66,
+   "events": 64
+  },
+  {
+   "m": "2025-08",
+   "watch": 2125,
+   "live": 61,
+   "events": 74
+  },
+  {
+   "m": "2025-09",
+   "watch": 2486,
+   "live": 168,
+   "events": 145
+  },
+  {
+   "m": "2025-10",
+   "watch": 2233,
+   "live": 190,
+   "events": 160
+  },
+  {
+   "m": "2025-11",
+   "watch": 2215,
+   "live": 91,
+   "events": 133
+  },
+  {
+   "m": "2025-12",
+   "watch": 2290,
+   "live": 94,
+   "events": 122
+  },
+  {
+   "m": "2026-01",
+   "watch": 2520,
+   "live": 279,
+   "events": 261
+  },
+  {
+   "m": "2026-02",
+   "watch": 2398,
+   "live": 94,
+   "events": 122
+  },
+  {
+   "m": "2026-03",
+   "watch": 2236,
+   "live": 54,
+   "events": 77
+  },
+  {
+   "m": "2026-04",
+   "watch": 2589,
+   "live": 155,
+   "events": 101
+  },
+  {
+   "m": "2026-05",
+   "watch": 1778,
+   "live": 97,
+   "events": 82
+  },
+  {
+   "m": "2026-06",
+   "watch": 862,
+   "live": 26,
+   "events": 57
+  },
+  {
+   "m": "2026-07",
+   "watch": 814,
+   "live": 16,
+   "events": 29
+  },
+  {
+   "m": "2026-08",
+   "watch": 1945,
+   "live": 64,
+   "events": 59
+  },
+  {
+   "m": "2026-09",
+   "watch": 2626,
+   "live": 92,
+   "events": 20
+  },
+  {
+   "m": "2026-10",
+   "watch": 2148,
+   "live": 57,
+   "events": 27
+  },
+  {
+   "m": "2026-11",
+   "watch": 1150,
+   "live": 54,
+   "events": 128
+  },
+  {
+   "m": "2026-12",
+   "watch": 100,
+   "live": 13,
+   "events": 21
+  }
+ ]
+}
